@@ -101,6 +101,8 @@
 	const LINHAS_POR_VEZ = 20; // acrescentadas a cada rolagem até o fim
 	const DIAS_ANTIGA = 30;
 	const DIA_MS = 24 * 60 * 60 * 1000;
+	const DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+	const DIAS_LONGOS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 
 	// fonte: "listagem" (uma pesquisa própria) ou "pauta" (as duas últimas
 	// saem da mesma pesquisa da Buscar Pauta, filtrada por filtro()).
@@ -173,6 +175,24 @@
 			preso: true,
 			vermelho: true,
 			filtro: (l) => ehFutura(l) && l.reuPreso,
+		},
+		{
+			// Duas ou mais audiências marcadas para o MESMO dia e horário (de
+			// hoje em diante). Só aparece quando há alguma (pedido do usuário).
+			id: "mesmoHorario",
+			fonte: "pauta",
+			situacao: "2",
+			attr: "data-pdp-audiencias-mesmo-horario",
+			spanId: "pdpAudienciasMesmoHorario",
+			rotulo: "⚠ Mesmo dia e horário:",
+			dica: "Audiências ainda não movimentadas, de hoje em diante, marcadas para o mesmo dia e o mesmo horário de outra",
+			titulo: "Audiências no mesmo dia e horário",
+			nomeSituacao: "Buscar Pauta, Não Movimentadas",
+			colunas: "data",
+			largo: true,
+			vermelho: true,
+			soComNumero: true,
+			selecionar: (linhas) => noMesmoHorario(linhas),
 		},
 	];
 
@@ -706,6 +726,27 @@
 		return !!l.data && l.data >= new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1);
 	}
 
+	// "17/12/2026 13:15" → mesma chave para o mesmo dia e horário.
+	function chaveDoHorario(l) {
+		const d = l.data;
+		return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() + " " + d.getHours() + ":" + d.getMinutes();
+	}
+
+	// Audiências de hoje em diante que dividem dia e horário com outra.
+	function noMesmoHorario(linhas) {
+		const h = hojeMeiaNoite();
+		const grupos = new Map();
+		linhas.forEach((l) => {
+			if (!l.data || l.data < h) return;
+			const k = chaveDoHorario(l);
+			if (!grupos.has(k)) grupos.set(k, []);
+			grupos.get(k).push(l);
+		});
+		const juntas = [];
+		grupos.forEach((g) => { if (g.length > 1) juntas.push(...g); });
+		return juntas;
+	}
+
 	// De amanhã até daqui a 7 dias (inclusive).
 	function ehDaSemana(l) {
 		const h = hojeMeiaNoite();
@@ -772,6 +813,7 @@
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe .pdp-aud-preso { color: var(--vm-urgente, #d00000); }",
 			// No cartão estreito do visual novo: uma informação por linha.
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe > span:not(.pdp-aud-sep), html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe > a { display: block; white-space: nowrap; }",
+			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe > span.pdp-aud-preso-alerta { display: table; margin: 1px 0; }",
 			".pdp-aud-detalhe a.pdp-aud-processo { font-size: inherit !important; font-weight: normal !important; color: inherit !important; text-decoration: underline !important; font-variant-numeric: tabular-nums; }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe.pdp-aud-futuras { font-size: 11px; }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe a.pdp-aud-processo { font-size: 10.5px !important; letter-spacing: -.02em; }",
@@ -795,6 +837,11 @@
 			"#pdp-aud-janela .pdp-aud-selo { display: inline-block; padding: 0 6px; border-radius: 9px; background: #fde2e2; color: #b00000; font-size: 11px; font-weight: bold; white-space: nowrap; }",
 			"#pdp-aud-janela .pdp-aud-jtipos { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; border-bottom: 1px solid #eee; background: #fbfbf6; }",
 			"#pdp-aud-janela [hidden] { display: none !important; }",
+			".pdp-aud-detalhe .pdp-aud-preso-alerta { display: inline; width: fit-content; padding: 0 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: 1.6; border-radius: 9px; background: #fde2e2; color: #a00000; font-weight: bold; }",
+			"#pdp-aud-janela tr.pdp-aud-jpreso td { background: #fff0f0; }",
+			"#pdp-aud-janela tr.pdp-aud-jdia td { padding: 5px 8px 3px; background: #f4f1e4; color: #6b5a2e; font-size: 11px; font-weight: bold; border-top: 1px solid #e3dcc3; }",
+			"#pdp-aud-janela tr.pdp-aud-jdia td span { font-weight: normal; color: #8a7a50; }",
+			".pdp-aud-nota-cache { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 6px; font: italic 400 10.5px sans-serif; letter-spacing: 0; text-transform: none; color: #8a7a50; }",
 			"#pdp-aud-janela .pdp-aud-jcarregando { margin-left: 8px; font-weight: normal; font-style: italic; font-size: 11px; color: #9a5b06; animation: pdp-aud-pulsar 1.2s ease-in-out infinite; }",
 			"@keyframes pdp-aud-pulsar { 50% { opacity: .45; } }",
 			"#pdp-aud-janela .pdp-aud-jtipo { padding: 1px 7px; border: 1px solid #e0dcc8; border-radius: 9px; background: #fff; font-size: 11px; color: #444; white-space: nowrap; }",
@@ -884,7 +931,16 @@
 		if (!resultado.total) return null;
 		const r = resumo(resultado);
 		const partes = [];
-		if (r.reuPreso) partes.push(texto("span", "pdp-aud-preso", plural(r.reuPreso, "com réu preso", "com réu preso")));
+		// Réu preso com audiência pendente: em destaque, com o maior atraso
+		// entre elas (é o caso que mais exige atenção).
+		if (r.reuPreso) {
+			const presos = resultado.linhas.filter((l) => l.reuPreso && l.data);
+			const maior = presos.reduce((m, l) => Math.max(m, diasDeAtraso(l.data) || 0), 0);
+			const alerta = texto("span", "pdp-aud-preso-alerta", "⚠ " + plural(r.reuPreso, "com réu preso", "com réu preso"));
+			alerta.title = "Audiências pendentes em processos com réu preso. Na lista, ficam destacadas em vermelho.";
+			partes.push(alerta);
+			if (presos.length) partes.push(texto("span", "pdp-aud-preso", "a mais atrasada: " + plural(maior, "dia", "dias")));
+		}
 		if (r.antigas) partes.push(texto("span", "", plural(r.antigas, "há mais de " + DIAS_ANTIGA + " dias", "há mais de " + DIAS_ANTIGA + " dias")));
 		if (r.maisAntiga) {
 			const dias = diasDeAtraso(r.maisAntiga.data);
@@ -923,10 +979,38 @@
 	}
 
 	// Abaixo dos próximos 7 dias: quantas são de réu preso.
+	// e o dia com mais audiências (só se tiver mais de uma).
 	function detalheDaSemana(resultado) {
+		const partes = [];
 		const presos = resultado.linhas.filter((l) => l.reuPreso).length;
-		if (!presos) return null;
-		return detalheCom([texto("span", "pdp-aud-preso", plural(presos, "com réu preso", "com réu preso"))]);
+		if (presos) partes.push(texto("span", "pdp-aud-preso", plural(presos, "com réu preso", "com réu preso")));
+		const porDia = new Map();
+		resultado.linhas.forEach((l) => {
+			if (!l.data) return;
+			const k = l.dataTexto.slice(0, 10);
+			porDia.set(k, (porDia.get(k) || { n: 0, data: l.data }));
+			porDia.get(k).n++;
+		});
+		let cheio = null;
+		porDia.forEach((v, k) => { if (!cheio || v.n > cheio.n) cheio = { k, n: v.n, data: v.data }; });
+		if (cheio && cheio.n > 1) {
+			const dia = texto("span", "", "dia mais cheio: " + DIAS_CURTOS[cheio.data.getDay()] + " " + cheio.k.slice(0, 5) + " (" + cheio.n + ")");
+			dia.title = "Dia, nos próximos 7 dias, com mais audiências marcadas: " + cheio.k;
+			partes.push(dia);
+		}
+		return detalheCom(partes);
+	}
+
+	// Abaixo do "Mesmo dia e horário": em quantos horários e o primeiro.
+	function detalheDoMesmoHorario(resultado) {
+		const horarios = new Map();
+		resultado.linhas.forEach((l) => horarios.set(chaveDoHorario(l), l));
+		if (!horarios.size) return null;
+		const primeira = resultado.linhas.reduce((a, l) => (!a || l.data < a.data ? l : a), null);
+		return detalheCom([
+			texto("span", "", "em " + plural(horarios.size, "horário", "horários")),
+			texto("span", "", "o primeiro: " + primeira.dataTexto.slice(0, 16)),
+		]);
 	}
 
 	// ---- Janelinha com a lista (ao pousar o mouse no número) ------------------
@@ -965,6 +1049,7 @@
 		tr.appendChild(texto("td", "", l.tipo));
 		const tdReu = tr.appendChild(texto("td", "pdp-aud-num"));
 		if (l.reuPreso) tdReu.appendChild(texto("span", "pdp-aud-selo", "Réu preso"));
+		if (l.reuPreso && item.pendentes) tr.classList.add("pdp-aud-jpreso");
 		return tr;
 	}
 
@@ -1195,6 +1280,7 @@
 
 	// Andamento da leitura: "70 de 581" quando o total já é conhecido.
 	function andamentoDe(item, r) {
+		if (!r.lendo && r.atualizando) return "(conferindo as páginas…)";
 		return "(" + (item.estimativa && r.total ? r.linhas.length + " de " + r.total : r.linhas.length + " lidas até agora") + ")";
 	}
 
@@ -1212,8 +1298,12 @@
 		const nomeDaLista = titulo.appendChild(texto("span", "", item.titulo + " (" + resultado.total + ")"));
 		// "carregando…" ao lado do título só enquanto as páginas chegam
 		// (pedido do usuário); some quando a lista está completa.
-		const carregandoTitulo = nomeDaLista.appendChild(texto("span", "pdp-aud-jcarregando", "carregando…"));
-		carregandoTitulo.hidden = !resultado.lendo;
+		const carregandoTitulo = nomeDaLista.appendChild(texto("span", "pdp-aud-jcarregando"));
+		const marcarCarregando = (r) => {
+			carregandoTitulo.hidden = !r.lendo && !r.atualizando;
+			carregandoTitulo.textContent = r.lendo ? "carregando…" : "atualizando…";
+		};
+		marcarCarregando(resultado);
 		j.appendChild(titulo);
 		// Mudam enquanto as páginas chegam (ver j.__pdpAtualizar).
 		let resultadoAtual = resultado;
@@ -1256,7 +1346,7 @@
 				const textoNoClique = busca ? busca.value : "";
 				const tituloArq = tituloDoArquivo();
 				const atual = link.__pdpEstado ? link.__pdpEstado.resultado : resultado;
-				if (!atual.lendo) {
+				if (!atual.lendo && !atual.atualizando) {
 					gerar(nome, filtrarLinhas(ordenarPorData(atual.linhas), tiposNoClique, textoNoClique), tituloArq);
 					return;
 				}
@@ -1319,15 +1409,50 @@
 			if (linhas !== todas) partes.push(plural(linhas.length, "encontrada", "encontradas") + " de " + todas.length + ".");
 			if (linhas.length > LINHAS_INICIAIS) partes.push(linhas.length + " na lista: role para ver as demais.");
 			if (resultadoAtual.lendo) partes.push("⏳ Lendo as demais páginas do Projudi… " + andamentoDe(item, resultadoAtual));
+			else if (resultadoAtual.atualizando) partes.push("⏳ Lista da contagem " + quandoFoi(resultadoAtual.daMemoria) + "; conferindo no Projudi…");
 			else if (resultadoAtual.total > todas.length) partes.push("Mostrando " + todas.length + " de " + resultadoAtual.total + ".");
 			partes.push("Clique no número para abrir a tela do Projudi.");
 			rodape.textContent = partes.join(" ");
 		};
+		// Separadas por dia (pedido do usuário): uma linha "Quinta-feira,
+		// 17/12/2026 — 4 audiências" antes da primeira de cada dia. Na lista
+		// "para hoje" (um dia só), não há separação. Os totais por dia são
+		// os da lista do momento (com os filtros) e são corrigidos quando
+		// chegam páginas novas.
+		const porDia = item.colunas !== "hora";
+		const diaDe = (l) => (l.dataTexto || "").slice(0, 10);
+		let contagemPorDia = new Map();
+		const cabecalhosDosDias = new Map();
+		const contarDias = () => {
+			contagemPorDia = new Map();
+			linhas.forEach((l) => contagemPorDia.set(diaDe(l), (contagemPorDia.get(diaDe(l)) || 0) + 1));
+		};
+		const textoDoDia = (l) => {
+			const n = contagemPorDia.get(diaDe(l)) || 0;
+			return " — " + plural(n, "audiência", "audiências");
+		};
 		const acrescentar = (quantas) => {
 			const fim = Math.min(linhas.length, mostradas + quantas);
-			for (; mostradas < fim; mostradas++) tbody.appendChild(linhaDaJanela(item, linhas[mostradas]));
+			for (; mostradas < fim; mostradas++) {
+				const l = linhas[mostradas];
+				if (porDia && (!mostradas || diaDe(linhas[mostradas - 1]) !== diaDe(l))) {
+					const tr = texto("tr", "pdp-aud-jdia");
+					const td = tr.appendChild(texto("td"));
+					td.colSpan = titulos.length;
+					td.appendChild(document.createTextNode((l.data ? DIAS_LONGOS[l.data.getDay()] + ", " : "") + (diaDe(l) || "Sem data")));
+					const quantasNoDia = td.appendChild(texto("span", "", textoDoDia(l)));
+					cabecalhosDosDias.set(diaDe(l), { span: quantasNoDia, l });
+					tbody.appendChild(tr);
+				}
+				tbody.appendChild(linhaDaJanela(item, l));
+			}
 			atualizarRodape();
 		};
+		const corrigirDias = () => {
+			contarDias();
+			cabecalhosDosDias.forEach((c) => { c.span.textContent = textoDoDia(c.l); });
+		};
+		contarDias();
 		acrescentar(LINHAS_INICIAIS);
 		corpo.addEventListener("scroll", () => {
 			if (mostradas < linhas.length && corpo.scrollTop + corpo.clientHeight >= corpo.scrollHeight - 40) acrescentar(LINHAS_POR_VEZ);
@@ -1338,6 +1463,8 @@
 		// etiqueta a desmarca.
 		const aplicarFiltro = () => {
 			linhas = filtrarLinhas(todas, tiposEscolhidos, busca.value);
+			contarDias();
+			cabecalhosDosDias.clear();
 			tbody.replaceChildren();
 			mostradas = 0;
 			corpo.scrollTop = 0;
@@ -1412,7 +1539,7 @@
 			resultadoAtual = novo;
 			todas = ordenarPorData(novo.linhas);
 			nomeDaLista.firstChild.textContent = item.titulo + " (" + novo.total + ")";
-			carregandoTitulo.hidden = !novo.lendo;
+			marcarCarregando(novo);
 			resumoPorTipo(tipos, todas, tiposEscolhidos, !!novo.lendo);
 			busca.hidden = todas.length <= LINHAS_INICIAIS && !busca.value;
 			const antes = linhas;
@@ -1422,12 +1549,14 @@
 			let mesmas = mostradas <= linhas.length;
 			for (let i = 0; mesmas && i < mostradas; i++) mesmas = linhas[i] === antes[i];
 			const alturaAntes = j.offsetHeight;
+			corrigirDias();
 			if (mesmas) {
 				if (mostradas < LINHAS_INICIAIS + LINHAS_POR_VEZ) acrescentar(LINHAS_INICIAIS + LINHAS_POR_VEZ - mostradas);
 				else atualizarRodape();
 			} else {
 				const rolagem = corpo.scrollTop;
 				const quantas = Math.max(mostradas, LINHAS_INICIAIS + LINHAS_POR_VEZ);
+				cabecalhosDosDias.clear();
 				tbody.replaceChildren();
 				mostradas = 0;
 				acrescentar(quantas);
@@ -1486,11 +1615,12 @@
 		if (span.className !== classe) span.className = classe;
 		if (span.textContent !== valor) span.textContent = valor;
 		span.title = estado.total == null ? "Lendo as páginas da Busca de Audiências…" : estado.provisorio ? "Conferindo as datas nas demais páginas…" : "";
-		mostrarLinha(celula.closest("tr"), estado.total == null || estado.total > 0);
+		mostrarLinha(celula.closest("tr"), item.soComNumero ? estado.total > 0 : estado.total == null || estado.total > 0);
 		const filhos = [link];
 		let detalhe = null;
 		if (item.pendentes) detalhe = detalheDasPendentes(resultado);
 		else if (item.id === "semana" && !resultado.lendo) detalhe = detalheDaSemana(resultado);
+		else if (item.id === "mesmoHorario" && !resultado.lendo) detalhe = detalheDoMesmoHorario(resultado);
 		else if (item.fonte === "pauta" && !resultado.lendo) detalhe = detalheDasFuturas(resultado);
 		if (detalhe) filhos.push(detalhe);
 		// Só enquanto o número ainda não existe (pedido do usuário): com o
@@ -1509,7 +1639,7 @@
 		aviso.title = "Não foi possível abrir a tela de audiências do Projudi agora.";
 		celula.replaceChildren(aviso);
 		celula.__pdpAudLink = null;
-		mostrarLinha(celula.closest("tr"), true);
+		mostrarLinha(celula.closest("tr"), !(item && item.soComNumero));
 	}
 
 	// Futuras (e com réu preso), a partir do que já se leu da Buscar Pauta.
@@ -1517,7 +1647,7 @@
 	// hoje (se essas duas foram contadas), e réu preso fica em "…". Com todas
 	// as páginas lidas, os dois são contados pela data de cada audiência.
 	function estadoDaPauta(item, resultado, envio, totais) {
-		const linhas = resultado.linhas.filter(item.filtro);
+		const linhas = item.selecionar ? item.selecionar(resultado.linhas) : resultado.linhas.filter(item.filtro);
 		const filtrado = { total: linhas.length, linhas, completo: resultado.completo, lendo: !!resultado.lendo };
 		if (resultado.completo) return { resultado: filtrado, envio, total: linhas.length, provisorio: false };
 		// Faltam páginas (ainda chegando ou que não vieram): as futuras pela
@@ -1539,6 +1669,99 @@
 	// depois não sobrescreve os números.
 	let rodada = 0;
 	let contando = false;
+
+	// ---- Memória da última contagem (pedido do usuário) -----------------------
+	// Ao abrir a aba, os números da última contagem aparecem na hora, com o
+	// aviso "contagem de há 2 h · atualizando…" no título do quadro, enquanto
+	// a extensão conta de novo; cada número é trocado pelo novo quando fica
+	// pronto. Pendentes e Para hoje só são aproveitados se forem do mesmo dia;
+	// os da pauta são refeitos a partir das datas guardadas (o que era de
+	// amanhã passa a ser de hoje etc.). Fica só neste navegador, separada
+	// por atuação (a de outra atuação nunca aparece); sem saber a atuação,
+	// nada é guardado nem mostrado.
+	function atuacaoAtual() {
+		const docs = [document];
+		try { if (window.top && window.top.document) docs.push(window.top.document); } catch (e) { /* outro endereço */ }
+		try { if (window.parent && window.parent.document) docs.push(window.parent.document); } catch (e) { /* outro endereço */ }
+		for (const doc of docs) {
+			const el = doc.getElementById("areaatuacao");
+			const t = el && normalizar(el.textContent);
+			if (t) return t;
+		}
+		return "";
+	}
+
+	function chaveDaMemoria() {
+		const atuacao = atuacaoAtual();
+		return atuacao ? "pdpAudienciasUltimaContagem:" + location.host + ":" + atuacao : null;
+	}
+	let memoriaEm = null; // hora da contagem guardada que está na tela
+
+	function hojeTexto() {
+		const h = new Date();
+		return h.getFullYear() + "-" + (h.getMonth() + 1) + "-" + h.getDate();
+	}
+
+	function guardarLinhas(linhas) {
+		return linhas.map((l) => [l.numero, l.href, l.dataTexto, l.data ? l.data.getTime() : null, l.tipo, l.reuPreso ? 1 : 0]);
+	}
+
+	function lerLinhasGuardadas(lista) {
+		return (lista || []).map((v) => ({ numero: v[0], href: v[1], dataTexto: v[2], data: v[3] == null ? null : new Date(v[3]), tipo: v[4], reuPreso: !!v[5] }));
+	}
+
+	function armazem() {
+		try {
+			return typeof chrome !== "undefined" && chrome.storage && chrome.storage.local ? chrome.storage.local : null;
+		} catch (e) {
+			return null;
+		}
+	}
+
+	function lerMemoria(chave) {
+		const a = armazem();
+		if (!a || !chave) return Promise.resolve(null);
+		return new Promise((ok) => {
+			try {
+				a.get(chave, (dados) => ok((dados && dados[chave]) || null));
+			} catch (e) {
+				ok(null);
+			}
+		});
+	}
+
+	// Junta "parte" ao que já está guardado (listagem e pauta são gravadas
+	// em momentos diferentes).
+	let gravando = Promise.resolve();
+	function guardarMemoria(chave, parte) {
+		const a = armazem();
+		if (!a || !chave) return;
+		gravando = gravando.then(() => lerMemoria(chave)).then((atual) => {
+			const novo = Object.assign({ listagem: {} }, atual || {});
+			if (parte.listagem) novo.listagem = Object.assign({}, novo.listagem, parte.listagem);
+			if (parte.pauta) novo.pauta = parte.pauta;
+			return new Promise((ok) => {
+				try {
+					a.set({ [chave]: novo }, () => ok());
+				} catch (e) {
+					ok();
+				}
+			});
+		}).catch(() => {});
+	}
+
+	// "há 5 min", "há 2 h", "de ontem, 17:40", "de 14/12, 09:05".
+	function quandoFoi(ms) {
+		const min = Math.max(0, Math.round((Date.now() - ms) / 60000));
+		if (min < 1) return "de agora há pouco";
+		if (min < 60) return "de há " + min + " min";
+		const d = new Date(ms);
+		const hora = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+		const h = hojeMeiaNoite();
+		if (d >= h) return "de há " + Math.round(min / 60) + " h";
+		if (d >= new Date(h.getTime() - DIA_MS)) return "de ontem, " + hora;
+		return "de " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + ", " + hora;
+	}
 
 	// Botão ↻ no título do quadro (o original e o cartão do visual novo):
 	// conta tudo de novo sem recarregar a página. Fica apagado, girando,
@@ -1562,6 +1785,15 @@
 			}
 			botao.disabled = contando;
 			botao.classList.toggle("pdp-aud-girando", contando);
+			let nota = h4.querySelector("span.pdp-aud-nota-cache");
+			if (contando && memoriaEm) {
+				if (!nota) {
+					nota = texto("span", "pdp-aud-nota-cache");
+					botao.before(nota);
+				}
+				nota.textContent = quandoFoi(memoriaEm) + " · atualizando…";
+				nota.title = "Números da última contagem, guardados neste navegador. A extensão está contando de novo; cada número é trocado pelo novo quando fica pronto.";
+			} else if (nota) nota.remove();
 			const dica = contando ? "Contando as audiências…" : "Contar as audiências de novo";
 			if (botao.title !== dica) {
 				botao.title = dica;
@@ -1599,11 +1831,44 @@
 		const celulas = {};
 		ITENS.forEach((item) => {
 			celulas[item.id] = celulaDoTotal(tabela, item);
-			mostrarEspera(celulas[item.id]);
 		});
 		const totais = { pendentes: null, hoje: null };
 		const listagem = ITENS.filter((item) => item.fonte === "listagem");
 		const pauta = ITENS.filter((item) => item.fonte === "pauta");
+		// Última contagem guardada: aparece já, marcada como "atualizando".
+		const chave = chaveDaMemoria();
+		const memoria = await lerMemoria(chave);
+		if (minha !== rodada) return;
+		const daMemoria = {};
+		memoriaEm = null;
+		const marcar = (estado, quando) => {
+			estado.resultado.atualizando = true;
+			estado.resultado.daMemoria = quando;
+			memoriaEm = memoriaEm ? Math.min(memoriaEm, quando) : quando;
+			return estado;
+		};
+		listagem.forEach((item) => {
+			const m = memoria && memoria.listagem && memoria.listagem[item.id];
+			if (!m || m.dia !== hojeTexto()) return;
+			const resultado = { total: m.total, linhas: lerLinhasGuardadas(m.linhas), completo: m.completo };
+			totais[item.id] = m.total;
+			mostrarTotal(celulas[item.id], item, marcar({ resultado, envio: m.envio, total: m.total }, m.quando));
+			daMemoria[item.id] = true;
+		});
+		const mp = memoria && memoria.pauta;
+		if (mp && mp.completo) {
+			const base = { total: mp.total, linhas: lerLinhasGuardadas(mp.linhas), completo: true };
+			pauta.forEach((item) => {
+				mostrarTotal(celulas[item.id], item, marcar(estadoDaPauta(item, base, { url: mp.endereco || "" }, totais), mp.quando));
+				daMemoria[item.id] = true;
+			});
+		}
+		ITENS.forEach((item) => {
+			if (daMemoria[item.id]) return;
+			mostrarEspera(celulas[item.id]);
+			if (item.soComNumero) mostrarLinha(celulas[item.id].closest("tr"), false);
+		});
+		garantirBotoes();
 		let base = null;
 		try {
 			base = await lerFormulario();
@@ -1621,6 +1886,7 @@
 				console.log(TAG, item.id + ": total", resultado.total, "| linhas lidas", resultado.linhas.length);
 				totais[item.id] = resultado.total;
 				mostrarTotal(celulas[item.id], item, { resultado, envio, total: resultado.total });
+				guardarMemoria(chave, { listagem: { [item.id]: { dia: hojeTexto(), quando: Date.now(), total: resultado.total, completo: resultado.completo, linhas: guardarLinhas(resultado.linhas), envio } } });
 			} catch (erro) {
 				if (minha !== rodada) return;
 				console.warn(TAG, item.id + ": não foi possível contar:", erro);
@@ -1633,13 +1899,20 @@
 			const envio = { url: linksDoMenu(/^Buscar Pauta$/i)[0] || "" };
 			const mostrar = (resultado) => {
 				if (minha !== rodada) return;
-				pauta.forEach((item) => mostrarTotal(celulas[item.id], item, estadoDaPauta(item, resultado, envio, totais)));
+				pauta.forEach((item) => {
+					const estado = estadoDaPauta(item, resultado, envio, totais);
+					// Com a contagem guardada na tela, ela fica até a nova
+					// terminar (só o andamento vai para quem espera um download).
+					if (daMemoria[item.id] && resultado.lendo) avisarEsperas(item, estado.resultado);
+					else mostrarTotal(celulas[item.id], item, estado);
+				});
 			};
 			const resultado = await pesquisarPauta(mostrar, () => minha !== rodada);
 			if (minha !== rodada) return;
 			if (resultado.endereco) envio.url = resultado.endereco;
+			if (resultado.completo) guardarMemoria(chave, { pauta: { quando: Date.now(), total: resultado.total, completo: true, endereco: envio.url, linhas: guardarLinhas(resultado.linhas) } });
 			console.log(TAG, "futuras: total da busca", resultado.total, "| linhas lidas", resultado.linhas.length,
-				"| " + pauta.map((item) => item.id + " " + resultado.linhas.filter(item.filtro).length).join(" | "));
+				"| " + pauta.map((item) => item.id + " " + (item.selecionar ? item.selecionar(resultado.linhas) : resultado.linhas.filter(item.filtro)).length).join(" | "));
 			mostrar(resultado);
 		} catch (erro) {
 			if (minha !== rodada) return;

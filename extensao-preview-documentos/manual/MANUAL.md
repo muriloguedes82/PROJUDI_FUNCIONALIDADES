@@ -3392,7 +3392,8 @@ num quadro só das audiências:
   quantas delas são de **réu preso**;
 - quantas audiências **futuras** (de amanhã em diante) ainda não foram
   movimentadas, quantas delas são de **réu preso** e até quando a pauta
-  já está ocupada.
+  já está ocupada;
+- se há audiências marcadas para o **mesmo dia e horário**.
 
 No Projudi, esses números só aparecem abrindo **Audiências → Listagem**
 (Pendentes ou Para Hoje) ou **Audiências → Buscar Pauta** e clicando em
@@ -3410,20 +3411,39 @@ dentro do próprio **Para Realizar**; agora ficam neste quadro.
    enquanto um número ainda não está pronto, aparecem reticências (**…**)
    no lugar dele, com a palavra **carregando…**, pequena, logo abaixo;
    quando o número aparece, o aviso some.
+
+   A partir da segunda vez, os números aparecem **na hora**: a extensão
+   mostra os da última contagem (guardados neste navegador) e, no título
+   do quadro, um aviso pequeno, por exemplo **de há 2 h · atualizando…**.
+   Enquanto isso ela conta de novo, troca cada número pelo novo quando fica
+   pronto e o aviso some no fim. Os números de **Pendentes** e **Para
+   hoje** só são aproveitados se forem do mesmo dia. A última contagem é
+   guardada **por atuação**: ao trocar de atuação, os números de uma nunca
+   aparecem na outra.
 2. Em instantes, o quadro **Audiências** mostra os números que têm **pelo
    menos uma** audiência (com zero, o número não aparece):
    - **Pendentes**: o total, em vermelho, e, logo abaixo, por exemplo
-     **2 com réu preso · 5 há mais de 30 dias · mais antiga: 27/07/2026
-     (108 dias)**. Só o **com réu preso** aparece em vermelho;
+     **⚠ 2 com réu preso · a mais atrasada: 35 dias · 5 há mais de 30 dias
+     · mais antiga: 27/07/2026 (108 dias)**. As pendentes de **réu preso**
+     ficam em destaque (em vermelho, com fundo rosado), junto com o atraso
+     da mais atrasada entre elas, porque são as que mais exigem atenção;
    - **Para hoje**: o total da pauta do dia;
    - **Próximos 7 dias**: as audiências marcadas de amanhã até daqui a 7
-     dias, com, logo abaixo, quantas são de réu preso (em vermelho). Ajuda
-     a conferir a tempo intimações, requisições e escoltas;
+     dias, com, logo abaixo, quantas são de réu preso (em vermelho) e o
+     **dia mais cheio** (por exemplo, **dia mais cheio: qui 07/01 (9)**,
+     quando há mais de uma audiência no mesmo dia). Ajuda a conferir a
+     tempo intimações, requisições e escoltas;
    - **Futuras (todas)**: as audiências ainda não movimentadas marcadas de
      **amanhã em diante**, de processos com réu **preso** e com réu
      **solto** (todas);
    - **Futuras (réu preso)**: quantas das futuras são de processo com
-     **réu preso** (número em vermelho).
+     **réu preso** (número em vermelho);
+   - **⚠ Mesmo dia e horário**: só aparece quando há duas ou mais
+     audiências, de hoje em diante, marcadas para o **mesmo dia e o mesmo
+     horário** (por exemplo, duas às 13:15 de 15/01/2027). Mostra quantas
+     são, em quantos horários e o primeiro deles (por exemplo, **36 · em
+     18 horários · o primeiro: 15/01/2027 13:15**). Pouse o mouse para ver
+     a lista e conferir se houve erro na designação.
 
    Os nomes dos números ficam em **negrito**. Abaixo de **Futuras
    (todas)** e de **Futuras (réu preso)**, em letras
@@ -3447,7 +3467,11 @@ dentro do próprio **Para Realizar**; agora ficam neste quadro.
 3. **Pouse o mouse** sobre um número: abre uma janelinha com a lista das
    audiências — processo, data (ou hora, nas de hoje), dias de atraso
    (nas pendentes, em vermelho as de mais de 30 dias), tipo e a marca
-   **Réu preso**. A janelinha mostra **10 audiências**; para ver as demais,
+   **Réu preso**. As audiências ficam **separadas por dia**, com uma linha
+   como **Sexta-feira, 15/01/2027 — 4 audiências** antes da primeira de
+   cada dia (na lista de hoje, que é de um dia só, não há separação). Na
+   lista das pendentes, as de réu preso ficam com o fundo rosado.
+   A janelinha mostra **10 linhas**; para ver as demais,
    **role a lista** dentro da janelinha com a rodinha do mouse. Clique no
    número de um processo para abri-lo. Tire o mouse para fechar a
    janelinha.
@@ -3518,15 +3542,19 @@ dentro do próprio **Para Realizar**; agora ficam neste quadro.
   vez** que a aba **Análise de Juntadas** é aberta ou atualizada — ao
   clicar na aba, ao recarregar a página (F5), ao voltar para ela pelo botão
   **Voltar** do navegador (por exemplo, depois de abrir a Listagem de
-  Audiências) e ao **trocar de atuação**. Nada é guardado de uma vez para
-  outra: os números são sempre os de agora, na atuação em que você está.
+  Audiências) e ao **trocar de atuação**. A última contagem guardada só
+  serve para mostrar os números logo, com o aviso **atualizando…**; ela
+  é trocada pela nova assim que fica pronta. Se você clicar em **⬇ Excel**
+  ou **⬇ PDF** enquanto o aviso aparece, o arquivo espera a contagem nova,
+  para sair com a lista de agora.
 - Para contar o réu preso e achar a mais antiga, a extensão lê **todas as
   páginas** das pesquisas. Se o Projudi não deixar passar de página, ela
   usa as audiências que conseguiu ler e avisa abaixo do total (por
   exemplo, **nas 20 primeiras**).
 - Cada número só aparece quando o total é **maior que zero**, com ou sem
   **Ocultar contadores zerados**. Sem nenhuma audiência, o quadro avisa
-  que não há audiências.
+  que não há audiências. O **⚠ Mesmo dia e horário** só aparece quando há
+  pelo menos um caso.
 - No **Visual novo da Mesa do Analista** ([9.16](#cap-9-16)), o quadro
   **Audiências** fica na coluna da esquerda, abaixo do **Para Realizar**,
   com borda, título e números em tom **âmbar** de destaque (como o
@@ -3665,7 +3693,7 @@ está em [COMO-ATUALIZAR.md](COMO-ATUALIZAR.md)).
 
 | Versão | Data | Alterações no manual |
 |---|---|---|
-| 36 | 16/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo (etiquetas que filtram pelo tipo exato, uma ou várias de uma vez), campo para filtrar por número ou tipo e botões **⬇ Excel** (planilha .xlsx) e **⬇ PDF** (página para salvar em PDF), que, clicados antes de a lista terminar de carregar, mostram "⏳ carregando…" com o andamento e só geram o arquivo quando todas as audiências chegam; a janelinha aberta se atualiza sozinha enquanto as páginas chegam, com "carregando…" ao lado do título e o andamento no rodapé; o número "Futuras" passa a se chamar **Futuras (todas)** e os nomes dos números ficam em negrito; no visual novo, linhas finas separam os três grupos do quadro; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
+| 36 | 16/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo (etiquetas que filtram pelo tipo exato, uma ou várias de uma vez), campo para filtrar por número ou tipo e botões **⬇ Excel** (planilha .xlsx) e **⬇ PDF** (página para salvar em PDF), que, clicados antes de a lista terminar de carregar, mostram "⏳ carregando…" com o andamento e só geram o arquivo quando todas as audiências chegam; a janelinha aberta se atualiza sozinha enquanto as páginas chegam, com "carregando…" ao lado do título e o andamento no rodapé; o número "Futuras" passa a se chamar **Futuras (todas)** e os nomes dos números ficam em negrito; no visual novo, linhas finas separam os três grupos do quadro; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. Os números da última contagem (guardada por atuação) aparecem na hora, com o aviso "atualizando…" no título até a contagem nova terminar; destaque das pendentes de réu preso, com o atraso da mais atrasada; "dia mais cheio" nos próximos 7 dias; novo número **⚠ Mesmo dia e horário** (só quando há audiências no mesmo dia e horário); lista da janelinha separada por dia. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
 | 35 | 23/11/2026 | Sem alteração de texto; corrigido um erro em que a extensão podia repetir, sem o usuário perceber, o envio de uma comunicação feita pela aba **Vínculos** (botão **Enviar Comunicacao**), gerando a mesma comunicação várias vezes no processo de destino, como já tinha acontecido com o arquivamento. Depois do envio, o Projudi mostra a tela do processo no endereço da própria ação; os quadros de **Monitoração eletrônica** e de **Suspensão** do cabeçalho podiam, ao procurar seus dados, abrir em segundo plano esse mesmo endereço, o que enviava a comunicação de novo. Agora eles ignoram esses links, e a extensão inteira passou a recusar abrir em segundo plano o endereço de uma ação que acabou de ser feita. |
 | 34 | 17/11/2026 | Atalho **…** antes da primeira linha de cada evento válido (7.7): ao passar o mouse, clicar ou usar o teclado, mostra grupos de ações, preferências e combos. Clicar em uma opção seleciona o evento como referência e abre o painel junto dele. |
 | 33 | 13/11/2026 | Corrigido (seção 9.15): clicar no número das **Prescrições vencidas** abrindo em outra aba (Ctrl+clique ou botão do meio do mouse) mostrava a tela **Prescrições de processos ativos** sem as caixas marcadas, com um total diferente do quadro. Agora essa tela já vem com **Somente sem sentença anotada** e **Agrupar por processo** marcados e pesquisada, com o mesmo total do quadro. Passo 3 ajustado. Sem vídeo novo. |

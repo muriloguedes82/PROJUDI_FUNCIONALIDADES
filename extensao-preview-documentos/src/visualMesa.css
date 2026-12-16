@@ -272,3 +272,7 @@ html.pdp-vm div.pdp-vm-atalho:hover label { color: var(--vm-acento); text-decora
 html.pdp-vm a.pdp-vm-chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--vm-linha); border-radius: 999px; background: var(--vm-fundo);
 	color: var(--vm-texto) !important; font-size: 12px; font-weight: 400; text-decoration: none !important; }
 html.pdp-vm a.pdp-vm-chip:hover { border-color: var(--vm-acento); color: var(--vm-acento) !important; }
+/* "Mesmo dia e horário" (só aparece quando há): abaixo das futuras, em
+   toda a largura, com o rótulo em vermelho. */
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-mesmo-horario] td.pdp-vm-rotulo,
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-mesmo-horario] td.pdp-vm-rotulo label { color: var(--vm-urgente) !important; }
