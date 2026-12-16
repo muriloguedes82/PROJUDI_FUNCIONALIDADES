@@ -720,6 +720,8 @@
 			".pdp-aud-detalhe .pdp-aud-preso { color: #d00000; font-weight: bold; }",
 			".pdp-aud-detalhe .pdp-aud-sep { color: #aaa; margin: 0 4px; }",
 			"span.contador.pdp-aud-num-vermelho { color: #d00000; }",
+			".pdp-aud-carregando { font-style: italic; color: #777; }",
+			"html.pdp-vm .pdp-vm-blocos .pdp-aud-carregando { font-size: 11px; color: var(--vm-fraco, #999); }",
 			"html.pdp-vm .pdp-vm-blocos span.pdp-aud-espera { font-size: 28px; font-weight: 700; line-height: 1.1; color: var(--vm-fraco, #999); }",
 			"html.pdp-vm .pdp-vm-blocos span.contador.pdp-aud-num-vermelho { color: var(--vm-urgente, #d00000); }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe { display: block; margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--vm-suave, #555); }",
@@ -780,8 +782,18 @@
 		espera.className = "pdp-aud-espera";
 		espera.textContent = "…";
 		espera.title = "Contando…";
-		celula.replaceChildren(espera);
+		celula.replaceChildren(espera, avisoCarregando(celula));
 		mostrarLinha(celula.closest("tr"), true);
+	}
+
+	// "carregando…" pequeno, abaixo do número, enquanto a contagem não
+	// termina (pedido do usuário). Um por célula, reaproveitado.
+	function avisoCarregando(celula) {
+		if (!celula.__pdpCarregando) {
+			celula.__pdpCarregando = texto("span", "pdp-aud-detalhe pdp-aud-carregando", "carregando…");
+			celula.__pdpCarregando.title = "A extensão ainda está lendo as páginas do Projudi.";
+		}
+		return celula.__pdpCarregando;
 	}
 
 	function texto(tag, classe, conteudo) {
@@ -972,7 +984,11 @@
 			detalhe = detalheCom([texto("span", "", "nas " + resultado.linhas.length + " primeiras")]);
 		}
 		if (detalhe) filhos.push(detalhe);
-		if (celula.firstChild !== link || celula.childNodes.length !== filhos.length || detalhe) celula.replaceChildren(...filhos);
+		// Pendentes e futuras com réu preso: o número só chega no fim; as
+		// futuras mostram um número enquanto as páginas ainda chegam.
+		if (estado.total == null || estado.provisorio) filhos.push(avisoCarregando(celula));
+		const iguais = filhos.length === celula.childNodes.length && filhos.every((f, i) => celula.childNodes[i] === f);
+		if (!iguais) celula.replaceChildren(...filhos);
 	}
 
 	function naoDisponivel(celula) {
