@@ -794,6 +794,7 @@
 			"#pdp-aud-janela td.pdp-aud-antiga { color: #d00000; font-weight: bold; }",
 			"#pdp-aud-janela .pdp-aud-selo { display: inline-block; padding: 0 6px; border-radius: 9px; background: #fde2e2; color: #b00000; font-size: 11px; font-weight: bold; white-space: nowrap; }",
 			"#pdp-aud-janela .pdp-aud-jtipos { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; border-bottom: 1px solid #eee; background: #fbfbf6; }",
+			"#pdp-aud-janela [hidden] { display: none !important; }",
 			"#pdp-aud-janela .pdp-aud-jtipo { padding: 1px 7px; border: 1px solid #e0dcc8; border-radius: 9px; background: #fff; font-size: 11px; color: #444; white-space: nowrap; }",
 			"#pdp-aud-janela .pdp-aud-jtipo b { color: #222; }",
 			"#pdp-aud-janela .pdp-aud-jtipo[data-tipo] { cursor: pointer; }",
@@ -1162,23 +1163,37 @@
 	}
 
 	// Resumo por tipo, do mais comum ao menos comum (topo da janelinha).
-	function resumoPorTipo(linhas) {
+	// Refeito a cada página que chega (as contagens sobem), mantendo
+	// marcadas as etiquetas escolhidas. Com um tipo só, fica escondido.
+	// Enquanto lendo, as etiquetas ficam no lugar (só os números mudam e as
+	// novas entram no fim), para não fugirem do mouse; no fim, do mais comum
+	// ao menos comum.
+	function resumoPorTipo(caixa, linhas, escolhidos, lendo) {
 		const contagem = new Map();
 		linhas.forEach((l) => {
 			const t = tipoCurto(l.tipo);
 			contagem.set(t, (contagem.get(t) || 0) + 1);
 		});
-		if (contagem.size < 2) return null;
-		const caixa = texto("div", "pdp-aud-jtipos");
-		Array.from(contagem.entries()).sort((a, b) => b[1] - a[1]).forEach(([t, n]) => {
+		escolhidos.forEach((t) => { if (!contagem.has(t)) contagem.set(t, 0); });
+		caixa.hidden = contagem.size < 2;
+		const ordem = Array.from(caixa.querySelectorAll(".pdp-aud-jtipo")).map((e) => e.dataset.tipo);
+		const lugar = (t) => (lendo && ordem.includes(t) ? ordem.indexOf(t) : Infinity);
+		caixa.replaceChildren();
+		Array.from(contagem.entries()).sort((a, b) => lugar(a[0]) - lugar(b[0]) || b[1] - a[1]).forEach(([t, n]) => {
 			const etiqueta = caixa.appendChild(texto("span", "pdp-aud-jtipo"));
+			const marcada = escolhidos.has(t);
 			etiqueta.dataset.tipo = t;
 			etiqueta.setAttribute("role", "button");
-			etiqueta.setAttribute("aria-pressed", "false");
+			etiqueta.setAttribute("aria-pressed", String(marcada));
+			if (marcada) etiqueta.classList.add("pdp-aud-jtipo-on");
 			etiqueta.appendChild(texto("b", "", String(n)));
 			etiqueta.appendChild(document.createTextNode(" " + t));
 		});
-		return caixa;
+	}
+
+	// Andamento da leitura: "70 de 581" quando o total já é conhecido.
+	function andamentoDe(item, r) {
+		return "(" + (item.estimativa && r.total ? r.linhas.length + " de " + r.total : r.linhas.length + " lidas até agora") + ")";
 	}
 
 	// Mostra as 10 primeiras linhas; ao rolar até perto do fim, acrescenta as
@@ -1192,9 +1207,11 @@
 		j.id = "pdp-aud-janela";
 		j.setAttribute("role", "dialog");
 		const titulo = texto("div", "pdp-aud-jtitulo");
-		titulo.appendChild(texto("span", "", item.titulo + " (" + resultado.total + ")"));
+		const nomeDaLista = titulo.appendChild(texto("span", "", item.titulo + " (" + resultado.total + ")"));
 		j.appendChild(titulo);
-		const todas = ordenarPorData(resultado.linhas);
+		// Mudam enquanto as páginas chegam (ver j.__pdpAtualizar).
+		let resultadoAtual = resultado;
+		let todas = ordenarPorData(resultado.linhas);
 		// Baixar: a lista toda ou, com o filtro em uso, só as encontradas.
 		const botoes = titulo.appendChild(texto("span", "pdp-aud-jbaixar"));
 		let filtroEmUso = () => false;
@@ -1245,7 +1262,7 @@
 				b.disabled = true;
 				b.textContent = "⏳ carregando…";
 				// Andamento: "70 de 581" quando o total já é conhecido (futuras).
-				const andamento = (r) => "(" + (item.estimativa && r.total ? r.linhas.length + " de " + r.total : r.linhas.length + " lidas até agora") + ")";
+				const andamento = (r) => andamentoDe(item, r);
 				mostrarFaixa("⏳ " + espera + " " + andamento(atual));
 				const terminar = () => {
 					aguardando--;
@@ -1271,16 +1288,16 @@
 				});
 			});
 		});
-		const tipos = resumoPorTipo(todas);
-		if (tipos) j.appendChild(tipos);
-		let busca = null;
-		if (todas.length > LINHAS_INICIAIS) {
-			busca = texto("input", "pdp-aud-jbusca");
-			busca.type = "search";
-			busca.placeholder = "Filtrar por número do processo ou tipo";
-			busca.setAttribute("aria-label", "Filtrar a lista");
-			j.appendChild(busca);
-		}
+		const tiposEscolhidos = new Set();
+		const tipos = j.appendChild(texto("div", "pdp-aud-jtipos"));
+		resumoPorTipo(tipos, todas, tiposEscolhidos);
+		// O campo de filtro só aparece com mais de 10 audiências (pode surgir
+		// depois, quando as páginas seguintes chegam).
+		const busca = j.appendChild(texto("input", "pdp-aud-jbusca"));
+		busca.type = "search";
+		busca.placeholder = "Filtrar por número do processo ou tipo";
+		busca.setAttribute("aria-label", "Filtrar a lista");
+		busca.hidden = todas.length <= LINHAS_INICIAIS;
 		const corpo = texto("div", "pdp-aud-jcorpo");
 		const tabela = texto("table");
 		const cab = texto("tr");
@@ -1295,8 +1312,8 @@
 			const partes = [];
 			if (linhas !== todas) partes.push(plural(linhas.length, "encontrada", "encontradas") + " de " + todas.length + ".");
 			if (linhas.length > LINHAS_INICIAIS) partes.push(linhas.length + " na lista: role para ver as demais.");
-			else if (resultado.lendo) partes.push("Lendo as demais páginas do Projudi…");
-			else if (resultado.total > todas.length) partes.push("Mostrando " + todas.length + " de " + resultado.total + ".");
+			if (resultadoAtual.lendo) partes.push("⏳ Lendo as demais páginas do Projudi… " + andamentoDe(item, resultadoAtual));
+			else if (resultadoAtual.total > todas.length) partes.push("Mostrando " + todas.length + " de " + resultadoAtual.total + ".");
 			partes.push("Clique no número para abrir a tela do Projudi.");
 			rodape.textContent = partes.join(" ");
 		};
@@ -1313,29 +1330,26 @@
 		// não traz "Instrução e Julgamento") e o texto digitado (número do
 		// processo ou parte do tipo). Valem juntos. Clicar de novo numa
 		// etiqueta a desmarca.
-		const tiposEscolhidos = new Set();
 		const aplicarFiltro = () => {
-			linhas = filtrarLinhas(todas, tiposEscolhidos, busca ? busca.value : "");
+			linhas = filtrarLinhas(todas, tiposEscolhidos, busca.value);
 			tbody.replaceChildren();
 			mostradas = 0;
 			corpo.scrollTop = 0;
 			acrescentar(LINHAS_INICIAIS + LINHAS_POR_VEZ);
 		};
-		filtroEmUso = () => aguardando > 0 || tiposEscolhidos.size > 0 || (!!busca && (!!busca.value.trim() || document.activeElement === busca));
-		if (tipos) {
-			tipos.addEventListener("click", (ev) => {
-				const etiqueta = ev.target.closest(".pdp-aud-jtipo");
-				if (!etiqueta) return;
-				const tipo = etiqueta.dataset.tipo;
-				if (tiposEscolhidos.has(tipo)) tiposEscolhidos.delete(tipo);
-				else tiposEscolhidos.add(tipo);
-				const marcada = tiposEscolhidos.has(tipo);
-				etiqueta.classList.toggle("pdp-aud-jtipo-on", marcada);
-				etiqueta.setAttribute("aria-pressed", String(marcada));
-				aplicarFiltro();
-			});
-		}
-		if (busca) busca.addEventListener("input", aplicarFiltro);
+		filtroEmUso = () => aguardando > 0 || tiposEscolhidos.size > 0 || !!busca.value.trim() || document.activeElement === busca;
+		tipos.addEventListener("click", (ev) => {
+			const etiqueta = ev.target.closest(".pdp-aud-jtipo");
+			if (!etiqueta) return;
+			const tipo = etiqueta.dataset.tipo;
+			if (tiposEscolhidos.has(tipo)) tiposEscolhidos.delete(tipo);
+			else tiposEscolhidos.add(tipo);
+			const marcada = tiposEscolhidos.has(tipo);
+			etiqueta.classList.toggle("pdp-aud-jtipo-on", marcada);
+			etiqueta.setAttribute("aria-pressed", String(marcada));
+			aplicarFiltro();
+		});
+		busca.addEventListener("input", aplicarFiltro);
 		corpo.appendChild(tabela);
 		j.appendChild(corpo);
 		j.appendChild(rodape);
@@ -1361,20 +1375,60 @@
 		});
 		// A janelinha fica com a altura das 10 primeiras linhas; já põe mais
 		// uma leva abaixo delas, para a barra de rolagem aparecer.
-		const decima = tbody.rows[LINHAS_INICIAIS - 1];
-		if (decima && mostradas < linhas.length) {
-			corpo.style.maxHeight = Math.ceil(decima.offsetTop + decima.offsetHeight + 1) + "px";
-			acrescentar(LINHAS_POR_VEZ);
-		}
+		const ajustarAltura = () => {
+			if (corpo.style.maxHeight) return;
+			const decima = tbody.rows[LINHAS_INICIAIS - 1];
+			if (decima && mostradas < linhas.length) {
+				corpo.style.maxHeight = Math.ceil(decima.offsetTop + decima.offsetHeight + 1) + "px";
+				acrescentar(LINHAS_POR_VEZ);
+			}
+		};
 		// Abaixo do número (ou acima, se não couber), sem sair da tela.
-		const r = link.getBoundingClientRect();
-		const largura = j.offsetWidth;
-		const altura = j.offsetHeight;
-		let x = Math.min(r.left, window.innerWidth - largura - 8);
-		let y = r.bottom + 6;
-		if (y + altura > window.innerHeight - 8 && r.top - altura - 6 > 8) y = r.top - altura - 6;
-		j.style.left = Math.max(8, x) + "px";
-		j.style.top = Math.max(8, y) + "px";
+		const posicionar = () => {
+			const r = link.getBoundingClientRect();
+			const largura = j.offsetWidth;
+			const altura = j.offsetHeight;
+			let x = Math.min(r.left, window.innerWidth - largura - 8);
+			let y = r.bottom + 6;
+			if (y + altura > window.innerHeight - 8 && r.top - altura - 6 > 8) y = r.top - altura - 6;
+			j.style.left = Math.max(8, x) + "px";
+			j.style.top = Math.max(8, y) + "px";
+		};
+		ajustarAltura();
+		posicionar();
+		// Enquanto as páginas do Projudi chegam, a janelinha aberta acompanha
+		// (pedido do usuário): título, etiquetas de tipo, linhas e rodapé são
+		// atualizados sem precisar tirar o mouse e pousá-lo de novo. Os
+		// filtros escolhidos e a posição da rolagem são mantidos.
+		j.__pdpLink = link;
+		j.__pdpAtualizar = (novo) => {
+			if (!novo || novo === resultadoAtual) return;
+			resultadoAtual = novo;
+			todas = ordenarPorData(novo.linhas);
+			nomeDaLista.textContent = item.titulo + " (" + novo.total + ")";
+			resumoPorTipo(tipos, todas, tiposEscolhidos, !!novo.lendo);
+			busca.hidden = todas.length <= LINHAS_INICIAIS && !busca.value;
+			const antes = linhas;
+			linhas = filtrarLinhas(todas, tiposEscolhidos, busca.value);
+			// As que já estão na tela continuam iguais (as páginas vêm em
+			// ordem de data): só faltam as novas, que entram ao rolar.
+			let mesmas = mostradas <= linhas.length;
+			for (let i = 0; mesmas && i < mostradas; i++) mesmas = linhas[i] === antes[i];
+			const alturaAntes = j.offsetHeight;
+			if (mesmas) {
+				if (mostradas < LINHAS_INICIAIS + LINHAS_POR_VEZ) acrescentar(LINHAS_INICIAIS + LINHAS_POR_VEZ - mostradas);
+				else atualizarRodape();
+			} else {
+				const rolagem = corpo.scrollTop;
+				const quantas = Math.max(mostradas, LINHAS_INICIAIS + LINHAS_POR_VEZ);
+				tbody.replaceChildren();
+				mostradas = 0;
+				acrescentar(quantas);
+				corpo.scrollTop = rolagem;
+			}
+			ajustarAltura();
+			if (j.offsetHeight !== alturaAntes) posicionar();
+		};
 	}
 
 	// Mostra (ou atualiza) o número. estado = { resultado, envio, provisorio }:
@@ -1437,6 +1491,7 @@
 		if (estado.total == null) filhos.push(avisoCarregando(celula));
 		const iguais = filhos.length === celula.childNodes.length && filhos.every((f, i) => celula.childNodes[i] === f);
 		if (!iguais) celula.replaceChildren(...filhos);
+		if (janela && janela.__pdpLink === link) janela.__pdpAtualizar(resultado);
 		avisarEsperas(item, resultado);
 	}
 
