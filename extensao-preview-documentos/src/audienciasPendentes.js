@@ -831,12 +831,13 @@
 		return detalheCom(partes);
 	}
 
-	// Abaixo das futuras (pedido do usuário), em duas linhas: a data da
-	// audiência mais antiga (a de data mais cedo; rótulo pedido pelo usuário) e o número único do processo dela (link para o
-	// processo). Só com todas as páginas lidas.
+	// Abaixo das futuras (pedido do usuário), em duas linhas, com o rótulo
+	// "mais antiga" (escolha do usuário): a data da ÚLTIMA audiência da
+	// pauta (a de data mais distante, a da última página) e o número único
+	// do processo dela (link para o processo). Só com todas as páginas lidas.
 	function detalheDasFuturas(resultado) {
 		const comData = resultado.linhas.filter((l) => l.data);
-		const proxima = comData.reduce((a, l) => (!a || l.data < a.data ? l : a), null);
+		const proxima = comData.reduce((a, l) => (!a || l.data >= a.data ? l : a), null);
 		const partes = [];
 		if (proxima) {
 			const quando = texto("span", "", "mais antiga: " + proxima.dataTexto.slice(0, 10));
