@@ -90,7 +90,41 @@
 			else HTMLFormElement.prototype.submit.call(form);
 		};
 		window.__pdpAudPendentePauta = pesquisarAqui;
-	} else if (!/^\/projudi\/usuario\/mesaAnalista\.do$/.test(location.pathname)) return;
+	}
+	avisarSaida();
+	if (!/^\/projudi\/usuario\/mesaAnalista\.do$/.test(location.pathname) && !window.__pdpAudPendentePauta) return;
+
+	// Saída do Projudi (pedido do usuário: por segurança, a última contagem
+	// não fica guardada depois disso): clique em "Sair" em qualquer tela, ou
+	// a tela de login aberta (sessão encerrada ou expirada). O processo de
+	// fundo também apaga tudo ao fechar a última aba do Projudi.
+	function avisarSaida() {
+		if (window.__pdpAudSaidaVigiada) return;
+		window.__pdpAudSaidaVigiada = true;
+		const limpar = (motivo) => {
+			try {
+				chrome.runtime.sendMessage({ type: "AUD_MEMORIA_LIMPAR", motivo }, () => void chrome.runtime.lastError);
+			} catch (e) { /* extensão recarregada */ }
+		};
+		document.addEventListener("click", (ev) => {
+			const a = ev.target && ev.target.closest && ev.target.closest("a, button, input[type='button'], input[type='submit']");
+			if (!a) return;
+			const nome = (a.textContent || a.value || "").replace(/\s+/g, " ").trim().toLowerCase().replace(/^[^a-z]+/, "");
+			const href = (a.getAttribute && a.getAttribute("href")) || "";
+			if (nome === "sair" || /logout|logoff|sair\.do/i.test(href)) limpar("clique em Sair");
+		}, true);
+		const telaDeLogin = () => {
+			const senha = document.querySelector("input[type='password']");
+			if (!senha) return false;
+			// Com o cabeçalho do usuário na tela, é outra senha (assinatura etc.).
+			let logado = !!document.querySelector("#userinfo, .userinfo_label, #areaatuacao");
+			try { logado = logado || !!(window.top !== window && window.top.document.querySelector("#userinfo, .userinfo_label, #areaatuacao")); } catch (e) { /* outro endereço */ }
+			return !logado;
+		};
+		const conferir = () => { if (telaDeLogin()) limpar("tela de login"); };
+		if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", conferir, { once: true });
+		else conferir();
+	}
 
 	const TAG = "[Projudi Audiências Pendentes]";
 	const RAIZ = location.origin + "/projudi/";
@@ -1710,43 +1744,38 @@
 		return (lista || []).map((v) => ({ numero: v[0], href: v[1], dataTexto: v[2], data: v[3] == null ? null : new Date(v[3]), tipo: v[4], reuPreso: !!v[5] }));
 	}
 
-	function armazem() {
-		try {
-			return typeof chrome !== "undefined" && chrome.storage && chrome.storage.local ? chrome.storage.local : null;
-		} catch (e) {
-			return null;
-		}
-	}
-
-	function lerMemoria(chave) {
-		const a = armazem();
-		if (!a || !chave) return Promise.resolve(null);
+	// A memória fica no processo de fundo da extensão (background.js), só
+	// em memória (chrome.storage.session): nunca é gravada em disco, some ao
+	// fechar o navegador e é apagada ao sair do Projudi (ver avisarSaida).
+	function pedirAoFundo(mensagem) {
 		return new Promise((ok) => {
 			try {
-				a.get(chave, (dados) => ok((dados && dados[chave]) || null));
+				if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.sendMessage) return ok(null);
+				chrome.runtime.sendMessage(mensagem, (resposta) => {
+					void chrome.runtime.lastError;
+					ok(resposta && resposta.ok ? resposta.valor : null);
+				});
 			} catch (e) {
 				ok(null);
 			}
 		});
 	}
 
+	function lerMemoria(chave) {
+		if (!chave) return Promise.resolve(null);
+		return pedirAoFundo({ type: "AUD_MEMORIA_LER", chave });
+	}
+
 	// Junta "parte" ao que já está guardado (listagem e pauta são gravadas
 	// em momentos diferentes).
 	let gravando = Promise.resolve();
 	function guardarMemoria(chave, parte) {
-		const a = armazem();
-		if (!a || !chave) return;
+		if (!chave) return;
 		gravando = gravando.then(() => lerMemoria(chave)).then((atual) => {
 			const novo = Object.assign({ listagem: {} }, atual || {});
 			if (parte.listagem) novo.listagem = Object.assign({}, novo.listagem, parte.listagem);
 			if (parte.pauta) novo.pauta = parte.pauta;
-			return new Promise((ok) => {
-				try {
-					a.set({ [chave]: novo }, () => ok());
-				} catch (e) {
-					ok();
-				}
-			});
+			return pedirAoFundo({ type: "AUD_MEMORIA_GRAVAR", chave, valor: novo });
 		}).catch(() => {});
 	}
 
