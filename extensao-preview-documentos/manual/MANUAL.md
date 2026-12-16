@@ -4,9 +4,9 @@
 
 | Item | Informação |
 |---|---|
-| **Versão do manual** | 35 |
-| **Versão da extensão** | 35 |
-| **Data desta versão** | 23/11/2026 |
+| **Versão do manual** | 36 |
+| **Versão da extensão** | 36 |
+| **Data desta versão** | 16/12/2026 |
 | **Público** | Servidores(as) e magistrados(as) que já sabem abrir um processo no Projudi e navegar pelas abas dele e do sistema |
 
 > **Como abrir este manual.** No Projudi, clique no ícone da balança
@@ -102,7 +102,7 @@
    - 9.17 [Conclusões por juiz](#cap-9-17)
    - 9.18 [Totais de juntadas por tipo na Análise de Juntadas](#cap-9-18)
    - 9.19 [Dispensa rápida por tipo na Análise de Juntadas](#cap-9-19)
-   - 9.20 [Audiências pendentes e para hoje na Análise de Juntadas](#cap-9-20)
+   - 9.20 [Quadro Audiências na Análise de Juntadas](#cap-9-20)
    - 9.21 [Dias de atraso na Listagem de Audiências](#cap-9-21)
 10. [Privacidade e perfis bloqueados](#cap-10)
     - 10.1 [O que fica guardado no seu navegador](#cap-10-1)
@@ -469,7 +469,7 @@ ligar tudo.
 | **Documentos e movimentações** | Pré-visualização e WhatsApp · Envio por e-mail (Outlook) · Destaque de movimentações · Expandir anexos / ocultar sem arquivo | [3.1](#cap-3-1), [5](#cap-5), [3.4](#cap-3-4), [3.3](#cap-3-3) |
 | **Ações rápidas e atalhos** | Ações rápidas e Minhas Preferências · Escolher a movimentação das Ações rápidas · (Des)Habilitar Advogado · Editar Partes/Outros · Alterar Classe/Assuntos · Novo Valor da Causa · Prioridades · Agendar Audiência (preferências) · Alvará Eletrônico · Juntar Documento · Oráculo · Sistemas do CNJ · Nova Remessa · Nova Ordenação | [7](#cap-7), [8](#cap-8) |
 | **Informações do processo** | Réus no cabeçalho · Sequencial do processo principal · Indicador de suspensão ativa · Indicador de monitoração eletrônica · Bloco de anotações | [4](#cap-4) |
-| **Pendências, mesa e listas** | Dispensar juntadas, decursos e cumprimentos · Finalizar conclusão pendente · Ocultar contadores zerados · Filtro por Sequencial no Decurso de Prazo · Processo ao passar o mouse no Decurso de Prazo, nas Juntadas, nas Conclusões, nos Cumprimentos, no Expedir e nos Paralisados · Documento do Juiz ao passar o mouse no Retorno de Conclusão · Analisar e Dispensar decurso na lista · Listas de tarefas · Minhas Preferências na linha (⭐) · Localizador na lista (Projudi) · Listas em uma única página · Processos Paralisados (+90 dias) na tela Início · Totais da Mesa do Escrivão Criminal na Análise de Juntadas · Audiências pendentes e para hoje na Análise de Juntadas · Dias de atraso na Listagem de Audiências · Visual novo da Mesa do Analista · Conclusões por juiz · Totais de juntadas por tipo (cards que filtram a Análise de Juntadas) · Dispensa rápida por tipo na Análise de Juntadas | [6](#cap-6), [9](#cap-9) |
+| **Pendências, mesa e listas** | Dispensar juntadas, decursos e cumprimentos · Finalizar conclusão pendente · Ocultar contadores zerados · Filtro por Sequencial no Decurso de Prazo · Processo ao passar o mouse no Decurso de Prazo, nas Juntadas, nas Conclusões, nos Cumprimentos, no Expedir e nos Paralisados · Documento do Juiz ao passar o mouse no Retorno de Conclusão · Analisar e Dispensar decurso na lista · Listas de tarefas · Minhas Preferências na linha (⭐) · Localizador na lista (Projudi) · Listas em uma única página · Processos Paralisados (+90 dias) na tela Início · Totais da Mesa do Escrivão Criminal na Análise de Juntadas · Quadro Audiências na Análise de Juntadas · Dias de atraso na Listagem de Audiências · Visual novo da Mesa do Analista · Conclusões por juiz · Totais de juntadas por tipo (cards que filtram a Análise de Juntadas) · Dispensa rápida por tipo na Análise de Juntadas | [6](#cap-6), [9](#cap-9) |
 | **Cumprimentos** | RG e CPF nos cumprimentos · Informações nas ordenações BNMP · Endereço da parte e Mandado Regionalizado | [9.5](#cap-9-5), [9.6](#cap-9-6), [9.7](#cap-9-7) |
 
 Botões como **📋 Colar processo**, **🔗 Combos** e **🖍️ Destacar
@@ -3067,9 +3067,10 @@ Atuação / Data**) acompanha o mesmo tom em todas as telas do Projudi.
 - Na aba **Análise de Juntadas**, os totais trazidos da Mesa do Escrivão
   Criminal ([9.15](#cap-9-15)) aparecem no quadro **Da Mesa do Escrivão
   Criminal**, logo depois dos demais quadros de Para Realizar. As
-  **Audiências pendentes** e as **Audiências para hoje**
-  ([9.20](#cap-9-20)) ficam no quadro **Para Realizar**, logo abaixo de
-  Juntadas e Retorno de Conclusão.
+  audiências **pendentes**, **para hoje**, **futuras** e **futuras (réu
+  preso)** ([9.20](#cap-9-20)) ficam num quadro próprio, **Audiências**,
+  logo abaixo do **Para Realizar**, com a borda e o título em cor de
+  destaque.
 - Atalho novo que o Projudi acrescentar na Mesa do Escrivão Criminal
   aparece no quadro **Outros atalhos**; item novo da Análise de Juntadas,
   no quadro **Outros**.
@@ -3377,52 +3378,78 @@ abaixo).
 ---
 
 <a id="cap-9-20"></a>
-### 9.20 Audiências pendentes e para hoje na Análise de Juntadas
+### 9.20 Quadro Audiências na Análise de Juntadas
 
-**Para que serve:** ver, junto com as juntadas e os demais itens do dia:
+**Para que serve:** ver, junto com as juntadas e os demais itens do dia,
+num quadro só das audiências:
 
 - quantas audiências estão **pendentes**: audiências **designadas** cuja
   data já passou e que ainda não foram movimentadas (ainda sem o resultado
   lançado) — e, entre elas, quantas são de **réu preso**, quantas estão
   pendentes **há mais de 30 dias** e qual é a **mais antiga**;
-- quantas audiências estão marcadas **para hoje**.
+- quantas audiências estão marcadas **para hoje**;
+- quantas audiências **futuras** (de amanhã em diante) ainda não foram
+  movimentadas, e quantas delas são de **réu preso**.
 
-No Projudi, esses números só aparecem abrindo **Audiências → Listagem**,
-marcando **Pendentes** (ou **Para Hoje**) e clicando em **Pesquisar** — e
-o réu preso e o atraso só se veem olhando linha por linha.
+No Projudi, esses números só aparecem abrindo **Audiências → Listagem**
+(Pendentes ou Para Hoje) ou **Audiências → Buscar Pauta** e clicando em
+**Pesquisar** — e o réu preso e o atraso só se veem olhando linha por
+linha, página por página.
 
 **Onde fica:** na **Mesa do Analista Judiciário**, aba **Análise de
-Juntadas**, em duas linhas novas no fim do quadro **Para Realizar**:
-**Audiências pendentes:** e **Audiências para hoje:**.
+Juntadas**, no quadro **Audiências**, logo abaixo do quadro **Para
+Realizar**. Até a versão 35, as audiências pendentes e as de hoje ficavam
+dentro do próprio **Para Realizar**; agora ficam neste quadro.
 
 **Passo a passo:**
 
-1. Abra a aba **Análise de Juntadas**. A extensão faz a contagem sozinha.
-2. Em instantes, no fim do quadro **Para Realizar**, aparecem as linhas
-   que têm **pelo menos uma** audiência (com zero, a linha não aparece):
-   - **Audiências pendentes**: o total e, ao lado (no visual novo da Mesa, logo abaixo), por exemplo
+1. Abra a aba **Análise de Juntadas**. A extensão faz a contagem sozinha;
+   enquanto conta, aparecem reticências (**…**) no lugar dos números.
+2. Em instantes, o quadro **Audiências** mostra os números que têm **pelo
+   menos uma** audiência (com zero, o número não aparece):
+   - **Pendentes**: o total e, logo abaixo, por exemplo
      **2 com réu preso · 5 há mais de 30 dias · mais antiga: 27/07/2026
      (108 dias)**. Só o **com réu preso** aparece em vermelho;
-   - **Audiências para hoje**: o total da pauta do dia.
+   - **Para hoje**: o total da pauta do dia;
+   - **Futuras**: as audiências ainda não movimentadas marcadas de
+     **amanhã em diante**;
+   - **Futuras (réu preso)**: quantas das futuras são de processo com
+     **réu preso** (número em vermelho).
 
-   São os mesmos números que você veria em **Audiências → Listagem**, com
-   **Situação da Audiência: Pendentes** ou **Para Hoje** e **Local da
-   Audiência** na sua vara (o "N registro(s) encontrado(s)" da lista).
+   **Pendentes** e **Para hoje** são os mesmos números que você veria em
+   **Audiências → Listagem**, com **Situação da Audiência: Pendentes** ou
+   **Para Hoje**. **Futuras** vem de **Audiências → Buscar Pauta**, com
+   **Tipo da Audiência: Todas** e **Situação da Audiência: Não
+   Movimentadas**. O total que o Projudi mostra nessa busca ("N
+   registro(s) encontrado(s)") inclui também as pendentes e as de hoje,
+   que já têm número próprio no quadro; por isso **Futuras** mostra só as
+   de amanhã em diante (por exemplo, 591 na busca = 7 pendentes + 3 de
+   hoje + **581 futuras**).
 3. **Pouse o mouse** sobre um número: abre uma janelinha com a lista das
    audiências — processo, data (ou hora, nas de hoje), dias de atraso
    (nas pendentes, em vermelho as de mais de 30 dias), tipo e a marca
-   **Réu preso**. Clique no número de um processo para abri-lo. Tire o
-   mouse para fechar a janelinha.
-4. **Clique** no total para abrir a **Listagem de Audiências** já pesquisada
-   em **Pendentes** (ou **Para Hoje**). Com **Ctrl** apertado, ela abre em
-   outra aba. Para cada audiência pendente, clique em **DESIGNADA** (coluna
-   Situação da Audiência) para lançar o resultado, como de costume.
+   **Réu preso**. A janelinha mostra **10 audiências**; para ver as demais,
+   **role a lista** dentro da janelinha com a rodinha do mouse. Clique no
+   número de um processo para abri-lo. Tire o mouse para fechar a
+   janelinha.
+4. **Clique** no total para abrir a tela do Projudi já pesquisada: a
+   **Listagem de Audiências** em **Pendentes** (ou **Para Hoje**), ou a
+   **Busca de Audiências** em **Não Movimentadas** (nas futuras). Com
+   **Ctrl** apertado, ela abre em outra aba. Para cada audiência pendente,
+   clique em **DESIGNADA** (coluna Situação da Audiência) para lançar o
+   resultado, como de costume.
 
 **Bom saber:**
 
 - Audiências marcadas para hoje ou para datas futuras não entram nas
   **pendentes**: só as que já deveriam ter acontecido e continuam como
   **designadas**.
+- As audiências futuras costumam ocupar **muitas páginas** no Projudi (20
+  por página). O número de **Futuras** aparece logo; o de **Futuras (réu
+  preso)** fica com reticências (**…**) até a extensão ler todas as
+  páginas, o que pode levar alguns segundos. Ao terminar, o número de
+  **Futuras** é conferido data por data. Você pode continuar trabalhando
+  enquanto isso.
 - Os números são **sempre atualizados**: a extensão conta de novo **toda
   vez** que a aba **Análise de Juntadas** é aberta ou atualizada — ao
   clicar na aba, ao recarregar a página (F5), ao voltar para ela pelo botão
@@ -3430,21 +3457,20 @@ Juntadas**, em duas linhas novas no fim do quadro **Para Realizar**:
   Audiências) e ao **trocar de atuação**. Nada é guardado de uma vez para
   outra: os números são sempre os de agora, na atuação em que você está.
 - Para contar o réu preso e achar a mais antiga, a extensão lê **todas as
-  páginas** da Listagem. Se o Projudi não deixar passar de página, ela usa
-  as audiências da primeira página e avisa ao lado do total (por exemplo,
-  **nas 20 primeiras**); a janelinha também avisa quantas está mostrando.
-- Cada linha só aparece quando o total é **maior que zero**: sem
-  audiências pendentes (ou sem audiências para hoje), a linha
-  correspondente não aparece, com ou sem **Ocultar contadores zerados**.
-  Se depois surgir alguma, a linha volta na próxima vez que a aba for
-  aberta ou atualizada.
-- No **Visual novo da Mesa do Analista** ([9.16](#cap-9-16)), as duas
-  linhas ficam no quadro **Para Realizar**, junto de Juntadas e Retorno de
-  Conclusão.
+  páginas** das pesquisas. Se o Projudi não deixar passar de página, ela
+  usa as audiências que conseguiu ler e avisa abaixo do total (por
+  exemplo, **nas 20 primeiras**).
+- Cada número só aparece quando o total é **maior que zero**, com ou sem
+  **Ocultar contadores zerados**. Sem nenhuma audiência, o quadro avisa
+  que não há audiências.
+- No **Visual novo da Mesa do Analista** ([9.16](#cap-9-16)), o quadro
+  **Audiências** fica na coluna da esquerda, abaixo do **Para Realizar**,
+  com borda, título e números numa cor de destaque (como o vermelho do
+  **Com Urgência**, mas em outra cor).
 - Se o Projudi não responder, aparece **não disponível** no lugar do
   número; basta voltar à aba mais tarde.
-- Para ligar ou desligar, use **Audiências pendentes e para hoje na
-  Análise de Juntadas** no Menu da extensão ([2.6](#cap-2-6)).
+- Para ligar ou desligar, use **Quadro Audiências na Análise de
+  Juntadas** no Menu da extensão ([2.6](#cap-2-6)).
 
 ---
 
@@ -3573,6 +3599,7 @@ está em [COMO-ATUALIZAR.md](COMO-ATUALIZAR.md)).
 
 | Versão | Data | Alterações no manual |
 |---|---|---|
+| 36 | 16/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com cor de destaque própria. Sumário e tabela da 2.6 atualizados. |
 | 35 | 23/11/2026 | Sem alteração de texto; corrigido um erro em que a extensão podia repetir, sem o usuário perceber, o envio de uma comunicação feita pela aba **Vínculos** (botão **Enviar Comunicacao**), gerando a mesma comunicação várias vezes no processo de destino, como já tinha acontecido com o arquivamento. Depois do envio, o Projudi mostra a tela do processo no endereço da própria ação; os quadros de **Monitoração eletrônica** e de **Suspensão** do cabeçalho podiam, ao procurar seus dados, abrir em segundo plano esse mesmo endereço, o que enviava a comunicação de novo. Agora eles ignoram esses links, e a extensão inteira passou a recusar abrir em segundo plano o endereço de uma ação que acabou de ser feita. |
 | 34 | 17/11/2026 | Atalho **…** antes da primeira linha de cada evento válido (7.7): ao passar o mouse, clicar ou usar o teclado, mostra grupos de ações, preferências e combos. Clicar em uma opção seleciona o evento como referência e abre o painel junto dele. |
 | 33 | 13/11/2026 | Corrigido (seção 9.15): clicar no número das **Prescrições vencidas** abrindo em outra aba (Ctrl+clique ou botão do meio do mouse) mostrava a tela **Prescrições de processos ativos** sem as caixas marcadas, com um total diferente do quadro. Agora essa tela já vem com **Somente sem sentença anotada** e **Agrupar por processo** marcados e pesquisada, com o mesmo total do quadro. Passo 3 ajustado. Sem vídeo novo. |

@@ -246,13 +246,39 @@
 	// "Para Realizar" (ex.: totaisMesaEscrivao.js, com data-pdp-total-escrivao)
 	// vão para um quadro próprio; as demais seguem a regra dos subgrupos.
 	const JUNTADAS_ESCRIVAO = { titulo: "Da Mesa do Escrivão Criminal", attr: "data-pdp-total-escrivao" };
-	// Audiências pendentes e para hoje (audienciasPendentes.js): no quadro
-	// principal, junto das Juntadas e do Retorno de Conclusão.
-	const JUNTADAS_PRINCIPAL_ATTRS = ["data-pdp-audiencias-pendentes", "data-pdp-audiencias-hoje"];
-	let juntadas = null; // { grade, principal, subs, escrivao, tabelasOriginais }
+	// Quadro "Audiências" (audienciasPendentes.js, versão 36): pendentes, para
+	// hoje, futuras e futuras com réu preso num cartão próprio, logo abaixo
+	// do "Para Realizar", com tom de destaque (TOM_AUDIENCIAS, um dos modelos
+	// de visualMesa.css: azul, ambar, violeta, verdeagua, indigo).
+	const JUNTADAS_AUDIENCIAS_ATTRS = ["data-pdp-audiencias-pendentes", "data-pdp-audiencias-hoje", "data-pdp-audiencias-futuras", "data-pdp-audiencias-futuras-preso"];
+	const TOM_AUDIENCIAS = "azul";
+	let juntadas = null; // { grade, esquerda, direita, principal, audiencias, subs, escrivao, tabelasOriginais }
+	function cartaoAudiencias() {
+		const j = juntadas;
+		if (!j.audiencias) {
+			j.audiencias = cartao("Audiências", "blocos", { vazio: "Nenhuma audiência pendente, hoje ou marcada." });
+			j.audiencias.classList.add("pdp-vm-audiencias");
+			j.audiencias.setAttribute("data-pdp-aud-tom", TOM_AUDIENCIAS);
+		}
+		if (!j.audiencias.isConnected) {
+			if (j.principal && j.principal.parentNode === j.esquerda) j.principal.after(j.audiencias);
+			else j.esquerda.append(j.audiencias);
+		}
+		return j.audiencias;
+	}
+	// O quadro original "Audiências" é criado pela outra função ao lado do
+	// "Para Realizar", às vezes depois de o visual ser montado: fica
+	// escondido e as linhas dele vêm para o cartão.
+	function tabelaAudienciasOriginal() {
+		const t = painel.querySelector("table[data-pdp-audiencias-tabela]");
+		if (!t || !juntadas || juntadas.tabelasOriginais.indexOf(t) >= 0) return;
+		juntadas.tabelasOriginais.push(t);
+		painel.querySelectorAll("[data-pdp-audiencias-quadro]").forEach(function (n) { n.classList.add("pdp-vm-original"); });
+	}
 	function rotearJuntada(tr) {
 		const j = juntadas;
 		marcarLinha(tr);
+		if (JUNTADAS_AUDIENCIAS_ATTRS.some(function (a) { return tr.hasAttribute(a); })) { cartaoAudiencias().__tbody.append(tr); return; }
 		if (tr.hasAttribute(JUNTADAS_ESCRIVAO.attr)) {
 			if (!j.escrivao) {
 				j.escrivao = cartao(JUNTADAS_ESCRIVAO.titulo, "lista");
@@ -261,7 +287,6 @@
 			j.escrivao.__tbody.append(tr);
 			return;
 		}
-		if (JUNTADAS_PRINCIPAL_ATTRS.some(function (a) { return tr.hasAttribute(a); })) { j.principal.__tbody.append(tr); return; }
 		const span = tr.querySelector("span.contador[id]");
 		const id = span ? span.id : "";
 		if (JUNTADAS_PRINCIPAIS.indexOf(id) >= 0) { j.principal.__tbody.append(tr); return; }
@@ -277,6 +302,7 @@
 	// quadro original (escondido) depois de o visual ser montado.
 	function recolherJuntadas() {
 		if (!juntadas) return;
+		tabelaAudienciasOriginal();
 		juntadas.tabelasOriginais.forEach(function (t) {
 			Array.from(t.rows).forEach(function (tr) { if (tr.cells.length) rotearJuntada(tr); });
 		});
@@ -289,8 +315,9 @@
 		const esquerda = el("div", { class: "pdp-vm-col-esq" });
 		const direita = el("div", { class: "pdp-vm-col-dir" });
 		const g = el("div", { class: "pdp-vm-juntadas" }, [esquerda, direita]);
-		juntadas = { grade: g, direita: direita, principal: null, subs: [], escrivao: null, tabelasOriginais: [] };
+		juntadas = { grade: g, esquerda: esquerda, direita: direita, principal: null, audiencias: null, subs: [], escrivao: null, tabelasOriginais: [] };
 		grupos.forEach(function (x) {
+			if (x.fs.hasAttribute("data-pdp-audiencias-quadro")) return; // ver tabelaAudienciasOriginal()
 			if (ehUrgente(x.titulo)) {
 				const c = cartao(x.titulo, "blocos", { urgente: true, vazio: "Nada com urgência." });
 				x.linhas.forEach(function (tr) { marcarLinha(tr); c.__tbody.append(tr); });
@@ -311,6 +338,10 @@
 			x.linhas.forEach(rotearJuntada);
 		});
 		if (!juntadas.principal) juntadas = null;
+		else {
+			tabelaAudienciasOriginal();
+			recolherJuntadas();
+		}
 		substituirConteudo(g);
 		return true;
 	}

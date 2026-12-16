@@ -1,23 +1,34 @@
-// Projudi - Mesa do Analista, aba "Análise de Juntadas": audiências
-// pendentes e audiências para hoje
+// Projudi - Mesa do Analista, aba "Análise de Juntadas": quadro "Audiências"
 //
 // A tela "Listagem de Audiências" do Projudi (menu Audiências → Listagem,
 // audiencia/busca.do, formulário audienciaForm) tem, em "Situação da
 // Audiência", as opções "Pendentes" (idSituacaoAudiencia = 8: audiências
 // DESIGNADAS cuja data já passou e que ainda não foram movimentadas, sem o
-// resultado lançado) e "Para Hoje" (7). O total aparece em "N registro(s)
-// encontrado(s)" (div.navLeft), mas só abrindo a tela e pesquisando.
+// resultado lançado) e "Para Hoje" (7). A tela "Busca de Audiências" (menu
+// Audiências → Buscar Pauta, o mesmo audiencia/busca.do com outro _tj) tem
+// "Não Movimentadas" (2) e "Tipo da Audiência". O total aparece em
+// "N registro(s) encontrado(s)" (div.navLeft), mas só abrindo a tela e
+// pesquisando.
 //
-// Esta funcionalidade acrescenta, no fim do quadro "Para Realizar" da aba
-// "Análise de Juntadas", duas linhas, como os demais contadores da aba
+// Esta funcionalidade cria, logo abaixo do quadro "Para Realizar" da aba
+// "Análise de Juntadas", um quadro próprio "Audiências" (versão 36, pedido
+// do usuário; antes as duas primeiras linhas ficavam no "Para Realizar"),
+// com quatro números, como os demais contadores da aba
 // (<span class="contador"> dentro de um link):
-//   - "Audiências pendentes:" — total e, ao lado, quantas são de réu preso
-//     (em vermelho), quantas estão pendentes há mais de 30 dias e a data da
-//     mais antiga (com os dias de atraso);
-//   - "Audiências para hoje:" — total da pauta do dia.
+//   - "Pendentes" — total e, abaixo, quantas são de réu preso (em
+//     vermelho), quantas estão pendentes há mais de 30 dias e a data da mais
+//     antiga (com os dias de atraso);
+//   - "Para hoje" — total da pauta do dia;
+//   - "Futuras" — audiências não movimentadas marcadas de amanhã em diante
+//     (Buscar Pauta com Tipo = Todas e Situação = Não Movimentadas). O total
+//     dessa busca inclui as pendentes e as de hoje (que já têm número
+//     próprio); por decisão do usuário, "Futuras" mostra só as de amanhã em
+//     diante;
+//   - "Futuras (réu preso)" — quantas das futuras têm réu preso.
 // Ao pousar o mouse num número, abre uma janelinha com a lista (processo,
-// data, atraso ou hora, tipo, réu preso). Clicar no número abre a Listagem
-// de Audiências já pesquisada (Ctrl+clique abre em outra aba).
+// data, atraso ou hora, tipo, réu preso): mostra 10 linhas e, rolando a
+// janelinha, as demais. Clicar no número abre a tela do Projudi já
+// pesquisada (Ctrl+clique abre em outra aba).
 //
 // Como a contagem é feita, repetindo o que a pessoa faria:
 //   1. abre a Listagem de Audiências — pelo endereço direto
@@ -31,21 +42,27 @@
 //      Página" do próprio Projudi (o link do #navigator) até ter todas as
 //      linhas (réu preso, mais antiga e a lista dependem de todas). Se não
 //      conseguir passar de página, usa as linhas que tem e avisa
-//      ("nas N primeiras").
-// As duas pesquisas são feitas uma depois da outra, para não embaralhar o
+//      ("nas N primeiras");
+//   4. para as futuras, abre a Busca de Audiências pelo link "Buscar Pauta"
+//      do menu Audiências (ou, se não achar, pela Listagem, se ela tiver a
+//      opção "Não Movimentadas"), escolhe "Todas" no Tipo da Audiência e
+//      "Não Movimentadas" na Situação e pesquisa. Assim que a primeira
+//      página chega, "Futuras" já mostra o total da busca menos as
+//      pendentes e as de hoje; as demais páginas (são muitas: 20 por
+//      página) são lidas em segundo plano e, ao final, o número é refeito
+//      pela data de cada audiência e o de réu preso aparece (até lá, "…").
+// As pesquisas são feitas uma depois da outra, para não embaralhar o
 // formulário que o Projudi guarda na sessão.
 //
 // Os números NÃO são guardados: são contados de novo toda vez que a aba é
 // aberta, recarregada, reaberta pelo botão Voltar do navegador ou tem o
 // conteúdo trocado (ver atualizar()), sem reaproveitar respostas antigas do
 // navegador (cache "no-store"), para nunca mostrar um número velho ou de
-// outra atuação. Cada linha só aparece quando o total é maior que zero
-// (versão 24, pedido do usuário): com zero ela fica escondida, mesmo com
-// "Ocultar contadores zerados" desligado, e também fica escondida enquanto
-// a primeira contagem não termina (para não aparecer e sumir em seguida). No visual novo da
-// Mesa (visualMesa.js), as linhas (data-pdp-audiencias-pendentes e
-// data-pdp-audiencias-hoje) vão para o quadro principal "Para Realizar",
-// junto das Juntadas e do Retorno de Conclusão.
+// outra atuação. Cada número só aparece quando o total é maior que zero
+// (versão 24, pedido do usuário); enquanto conta, mostra "…". No visual
+// novo da Mesa (visualMesa.js), as linhas (data-pdp-audiencias-*) vão para
+// o cartão "Audiências", com tom de destaque próprio, logo abaixo do
+// "Para Realizar".
 (function () {
 	"use strict";
 	if (!window.__pdpHostPermitido) return; // só Projudi (ver hostGuard.js)
@@ -58,32 +75,71 @@
 	const RAIZ = location.origin + "/projudi/";
 	const LISTAGEM = RAIZ + "audiencia/busca.do?actionType=listar";
 	const MAX_PAGINAS = 30;
+	const MAX_PAGINAS_PAUTA = 100; // 20 por página: até 2.000 audiências
+	const LINHAS_INICIAIS = 10; // linhas da janelinha antes de rolar
+	const LINHAS_POR_VEZ = 20; // acrescentadas a cada rolagem até o fim
 	const DIAS_ANTIGA = 30;
 	const DIA_MS = 24 * 60 * 60 * 1000;
 
+	// fonte: "listagem" (uma pesquisa própria) ou "pauta" (as duas últimas
+	// saem da mesma pesquisa da Buscar Pauta, filtrada por filtro()).
 	const ITENS = [
 		{
 			id: "pendentes",
+			fonte: "listagem",
 			situacao: "8",
 			attr: "data-pdp-audiencias-pendentes",
 			spanId: "pdpAudienciasPendentes",
-			rotulo: "Audiências pendentes:",
+			rotulo: "Pendentes:",
 			dica: "Audiências designadas cuja data já passou e que ainda não foram movimentadas (Listagem de Audiências → Pendentes)",
 			titulo: "Audiências pendentes",
 			nomeSituacao: "Pendentes",
+			colunas: "atraso",
 			pendentes: true,
 		},
 		{
 			id: "hoje",
+			fonte: "listagem",
 			situacao: "7",
 			attr: "data-pdp-audiencias-hoje",
 			spanId: "pdpAudienciasHoje",
-			rotulo: "Audiências para hoje:",
+			rotulo: "Para hoje:",
 			dica: "Audiências marcadas para hoje (Listagem de Audiências → Para Hoje)",
 			titulo: "Audiências para hoje",
 			nomeSituacao: "Para Hoje",
+			colunas: "hora",
+		},
+		{
+			id: "futuras",
+			fonte: "pauta",
+			situacao: "2",
+			attr: "data-pdp-audiencias-futuras",
+			spanId: "pdpAudienciasFuturas",
+			rotulo: "Futuras:",
+			dica: "Audiências ainda não movimentadas marcadas de amanhã em diante (Buscar Pauta → Tipo: Todas, Situação: Não Movimentadas)",
+			titulo: "Audiências futuras",
+			nomeSituacao: "Buscar Pauta, Não Movimentadas",
+			colunas: "data",
+			filtro: (l) => ehFutura(l),
+		},
+		{
+			id: "futurasPreso",
+			fonte: "pauta",
+			situacao: "2",
+			attr: "data-pdp-audiencias-futuras-preso",
+			spanId: "pdpAudienciasFuturasPreso",
+			rotulo: "Futuras (réu preso):",
+			dica: "Audiências futuras (de amanhã em diante) em processos com réu preso",
+			titulo: "Audiências futuras com réu preso",
+			nomeSituacao: "Buscar Pauta, Não Movimentadas",
+			colunas: "data",
+			preso: true,
+			filtro: (l) => ehFutura(l) && l.reuPreso,
 		},
 	];
+
+	const TITULO_QUADRO = "Audiências";
+	const ATTR_TABELA = "data-pdp-audiencias-tabela";
 
 	function normalizar(texto) {
 		return String(texto || "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
@@ -109,6 +165,45 @@
 			if (tabela) return tabela;
 		}
 		return null;
+	}
+
+	// Quadro próprio "Audiências", logo abaixo do "Para Realizar" (um <h4> e um
+	// <fieldset><table class="form">, como os quadros do Projudi). Criado uma
+	// vez; se o conteúdo da aba for trocado, é criado de novo.
+	function acharTabelaAudiencias(paraRealizar) {
+		const existente = document.querySelector("table[" + ATTR_TABELA + "]");
+		if (existente) return existente;
+		if (!paraRealizar) return null;
+		const fsModelo = paraRealizar.closest("fieldset");
+		if (!fsModelo || !fsModelo.parentNode) return null;
+		let h4Modelo = fsModelo.previousElementSibling;
+		while (h4Modelo && h4Modelo.tagName !== "H4") h4Modelo = h4Modelo.previousElementSibling;
+		const h4 = document.createElement("h4");
+		if (h4Modelo) {
+			if (h4Modelo.className) h4.className = h4Modelo.className;
+			if (h4Modelo.getAttribute("style")) h4.setAttribute("style", h4Modelo.getAttribute("style"));
+		}
+		h4.classList.remove("pdp-vm-original");
+		h4.setAttribute("data-pdp-audiencias-quadro", "");
+		h4.textContent = TITULO_QUADRO;
+		const fs = document.createElement("fieldset");
+		if (fsModelo.className) fs.className = fsModelo.className;
+		if (fsModelo.getAttribute("style")) fs.setAttribute("style", fsModelo.getAttribute("style"));
+		fs.classList.remove("pdp-vm-original");
+		fs.setAttribute("data-pdp-audiencias-quadro", "");
+		const tabela = document.createElement("table");
+		tabela.className = paraRealizar.className || "form";
+		tabela.setAttribute(ATTR_TABELA, "");
+		tabela.appendChild(document.createElement("tbody"));
+		fs.appendChild(tabela);
+		fsModelo.after(h4, fs);
+		// No visual novo da Mesa já montado, o quadro original fica escondido
+		// e as linhas vão para o cartão (visualMesa.js).
+		if (fsModelo.classList.contains("pdp-vm-original")) {
+			h4.classList.add("pdp-vm-original");
+			fs.classList.add("pdp-vm-original");
+		}
+		return tabela;
 	}
 
 	// ---- Projudi: pesquisa na Listagem de Audiências -------------------------
@@ -145,7 +240,8 @@
 
 	// Link "Listagem" do menu Audiências, nas janelas acima da Mesa (o menu
 	// fica na página que contém o quadro central do Projudi).
-	function linksDoMenu() {
+	function linksDoMenu(texto) {
+		const re = texto || /^Listagem$/i;
 		const achados = [];
 		let janela = window;
 		for (let n = 0; n < 4; n++) {
@@ -155,7 +251,7 @@
 				if (!pai || pai === janela) break;
 				const doc = pai.document; // erro se for de outro endereço
 				for (const a of doc.querySelectorAll("a[href*='audiencia/busca.do']")) {
-					if (/^Listagem$/i.test(normalizar(a.textContent))) achados.push(a.href);
+					if (re.test(normalizar(a.textContent))) achados.push(a.href);
 				}
 			} catch (e) {
 				break;
@@ -167,13 +263,14 @@
 
 	// Campos do formulário como o navegador os enviaria (sem botões e sem a
 	// situação, a data e a página, que são escolhidas depois).
-	function camposBase(form) {
+	function camposBase(form, excluir) {
+		const fora = excluir || ["idSituacaoAudiencia", "dataBusca", "pageNumber"];
 		const campos = [];
 		for (const el of form.elements) {
 			if (!el.name || el.disabled) continue;
 			const tipo = (el.type || "").toLowerCase();
 			if (["submit", "button", "reset", "image", "file"].includes(tipo)) continue;
-			if (el.name === "idSituacaoAudiencia" || el.name === "dataBusca" || el.name === "pageNumber") continue;
+			if (fora.includes(el.name)) continue;
 			if ((tipo === "checkbox" || tipo === "radio") && !el.checked) continue;
 			if (el.tagName === "SELECT") {
 				const opcoes = Array.from(el.options);
@@ -205,8 +302,52 @@
 		throw new Error("Listagem de Audiências não encontrada");
 	}
 
+	// "Tipo da Audiência": a lista na mesma linha do rótulo (ou, sem ela, a
+	// lista cujo nome fale em tipo de audiência) passa para "Todas".
+	function escolherTodasNoTipo(form) {
+		let lista = null;
+		for (const td of form.querySelectorAll("td, th, label")) {
+			if (!/^tipo da audiencia:?$/.test(semAcento(td.textContent))) continue;
+			const linha = td.closest("tr");
+			lista = linha && linha.querySelector("select");
+			if (lista) break;
+		}
+		if (!lista) lista = Array.from(form.querySelectorAll("select[name]")).find((s) => /tipo.*audiencia|tipoaudiencia/i.test(s.name)) || null;
+		if (!lista) {
+			console.log(TAG, "Buscar Pauta: \"Tipo da Audiência\" não encontrado; mantido como veio");
+			return;
+		}
+		const todas = Array.from(lista.options).find((o) => /^tod[ao]s?\b/.test(semAcento(o.textContent)));
+		if (!todas) {
+			console.log(TAG, "Buscar Pauta: opção \"Todas\" não encontrada no Tipo da Audiência; mantido como veio");
+			return;
+		}
+		Array.from(lista.options).forEach((o) => { o.selected = o === todas; });
+	}
+
+	// Formulário da Busca de Audiências (menu Buscar Pauta), com a opção
+	// "Não Movimentadas" (idSituacaoAudiencia = 2).
+	async function lerFormularioPauta() {
+		const candidatos = linksDoMenu(/^Buscar Pauta$/i).concat([LISTAGEM]);
+		for (const href of candidatos) {
+			try {
+				const doc = await baixar(href);
+				const form = formularioDe(doc);
+				if (form && form.querySelector("[name='idSituacaoAudiencia'][value='2']")) {
+					escolherTodasNoTipo(form);
+					return Object.assign({ acao: new URL(form.getAttribute("action") || LISTAGEM, href).href }, camposBase(form, ["idSituacaoAudiencia", "pageNumber"]));
+				}
+				console.log(TAG, href + " não trouxe a Busca de Audiências com \"Não Movimentadas\"");
+			} catch (erro) {
+				console.log(TAG, href + " falhou (" + erro.message + ")");
+			}
+		}
+		throw new Error("Busca de Audiências (Buscar Pauta) não encontrada");
+	}
+
 	function envioDe(base, item) {
-		const campos = base.campos.concat([["idSituacaoAudiencia", item.situacao], ["dataBusca", ""]]);
+		const extra = item.fonte === "pauta" ? [["idSituacaoAudiencia", item.situacao]] : [["idSituacaoAudiencia", item.situacao], ["dataBusca", ""]];
+		const campos = base.campos.concat(extra);
 		if (base.temPagina) campos.push(["pageNumber", "1"]);
 		return { acao: base.acao, campos };
 	}
@@ -322,7 +463,9 @@
 		return l.numero + "|" + l.dataTexto + "|" + l.tipo;
 	}
 
-	async function pesquisar(envio, item) {
+	// aoAvancar(resultado parcial): chamado a cada página lida (para mostrar
+	// logo o que já se sabe enquanto as demais páginas chegam).
+	async function pesquisar(envio, item, maxPaginas, aoAvancar) {
 		const doc = await enviarPost(envio.acao, new URLSearchParams(envio.campos));
 		if (!formularioDe(doc)) throw new Error("a pesquisa não trouxe a Listagem de Audiências");
 		const marcada = doc.querySelector("[name='idSituacaoAudiencia'][value='" + item.situacao + "']");
@@ -332,7 +475,9 @@
 		const vistas = new Set(linhas.map(chave));
 		let atual = doc;
 		let inicio = inicioDaPagina(doc) || 1;
-		for (let n = 1; n < MAX_PAGINAS && linhas.length < total; n++) {
+		const limite = maxPaginas || MAX_PAGINAS;
+		for (let n = 1; n < limite && linhas.length < total; n++) {
+			if (aoAvancar) aoAvancar({ total, linhas: linhas.slice(), completo: false, lendo: true });
 			const pedido = pedidoDaProxima(atual, envio);
 			if (!pedido) break;
 			let proxima;
@@ -384,6 +529,12 @@
 		return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 	}
 
+	// De amanhã em diante (a de hoje tem número próprio).
+	function ehFutura(l) {
+		const h = hojeMeiaNoite();
+		return !!l.data && l.data >= new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1);
+	}
+
 	function diasDeAtraso(data) {
 		if (!data) return null;
 		const dia = new Date(data.getFullYear(), data.getMonth(), data.getDate());
@@ -415,6 +566,8 @@
 			".pdp-aud-detalhe { margin-left: 10px; font-size: 11px; color: #555; font-weight: normal; white-space: normal; }",
 			".pdp-aud-detalhe .pdp-aud-preso { color: #d00000; font-weight: bold; }",
 			".pdp-aud-detalhe .pdp-aud-sep { color: #aaa; margin: 0 4px; }",
+			"span.contador.pdp-aud-num-preso { color: #d00000; }",
+			"html.pdp-vm .pdp-vm-blocos span.contador.pdp-aud-num-preso { color: var(--vm-urgente, #d00000); }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe { display: block; margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--vm-suave, #555); }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe .pdp-aud-preso { color: var(--vm-urgente, #d00000); }",
 			// No cartão estreito do visual novo: uma informação por linha.
@@ -423,7 +576,8 @@
 			"#pdp-aud-janela { position: fixed; z-index: 2147483000; background: #fff; color: #222; border: 1px solid #b9bfa8; border-radius: 6px;",
 			"  box-shadow: 0 6px 22px rgba(0,0,0,.22); font: 12px Arial, Helvetica, sans-serif; max-width: 640px; min-width: 380px; }",
 			"#pdp-aud-janela .pdp-aud-jtitulo { padding: 7px 10px; font-weight: bold; background: #eef0e4; border-bottom: 1px solid #d6dac8; border-radius: 6px 6px 0 0; }",
-			"#pdp-aud-janela .pdp-aud-jcorpo { max-height: 320px; overflow: auto; }",
+			// Altura de 10 linhas; as demais, rolando a janelinha.
+			"#pdp-aud-janela .pdp-aud-jcorpo { max-height: 282px; overflow: auto; overscroll-behavior: contain; }",
 			"#pdp-aud-janela table { border-collapse: collapse; width: 100%; }",
 			"#pdp-aud-janela th { position: sticky; top: 0; background: #f7f8f1; text-align: left; padding: 4px 8px; border-bottom: 1px solid #ddd; font-size: 11px; color: #555; }",
 			"#pdp-aud-janela td { padding: 4px 8px; border-bottom: 1px solid #eee; vertical-align: top; }",
@@ -435,7 +589,7 @@
 		(document.head || document.documentElement).appendChild(estilo);
 	}
 
-	// Linha da extensão no quadro "Para Realizar" (cria se ainda não houver)
+	// Linha da extensão no quadro "Audiências" (cria se ainda não houver)
 	// e devolve a célula do número.
 	function celulaDoTotal(tabela, item) {
 		const existente = document.querySelector("tr[" + item.attr + "]");
@@ -445,7 +599,7 @@
 		tr.setAttribute(item.attr, "");
 		const tdRotulo = document.createElement("td");
 		tdRotulo.className = "label";
-		const modelo = corpo.querySelector("td.label");
+		const modelo = document.querySelector("td.label[style]");
 		tdRotulo.setAttribute("style", (modelo && modelo.getAttribute("style")) || "width:150px");
 		const label = document.createElement("label");
 		label.textContent = item.rotulo;
@@ -453,7 +607,6 @@
 		tdRotulo.appendChild(label);
 		const tdValor = document.createElement("td");
 		tr.append(tdRotulo, tdValor);
-		mostrarLinha(tr, false); // só aparece com total maior que zero
 		corpo.appendChild(tr);
 		return tdValor;
 	}
@@ -467,9 +620,11 @@
 
 	function mostrarEspera(celula) {
 		const espera = document.createElement("span");
+		espera.className = "contador";
 		espera.textContent = "…";
 		espera.title = "Contando…";
 		celula.replaceChildren(espera);
+		mostrarLinha(celula.closest("tr"), true);
 	}
 
 	function texto(tag, classe, conteudo) {
@@ -479,7 +634,17 @@
 		return el;
 	}
 
-	// Ao lado do total das pendentes: réu preso, há mais de 30 dias e a mais antiga.
+	function detalheCom(partes) {
+		if (!partes.length) return null;
+		const detalhe = texto("span", "pdp-aud-detalhe");
+		partes.forEach((p, i) => {
+			if (i) detalhe.appendChild(texto("span", "pdp-aud-sep", "·"));
+			detalhe.appendChild(p);
+		});
+		return detalhe;
+	}
+
+	// Abaixo do total das pendentes: réu preso, há mais de 30 dias e a mais antiga.
 	function detalheDasPendentes(resultado) {
 		if (!resultado.total) return null;
 		const r = resumo(resultado);
@@ -491,13 +656,7 @@
 			partes.push(texto("span", "", "mais antiga: " + r.maisAntiga.dataTexto.slice(0, 10) + " (" + plural(dias, "dia", "dias") + ")"));
 		}
 		if (!resultado.completo) partes.push(texto("span", "", "nas " + resultado.linhas.length + " primeiras"));
-		if (!partes.length) return null;
-		const detalhe = texto("span", "pdp-aud-detalhe");
-		partes.forEach((p, i) => {
-			if (i) detalhe.appendChild(texto("span", "pdp-aud-sep", "·"));
-			detalhe.appendChild(p);
-		});
-		return detalhe;
+		return detalheCom(partes);
 	}
 
 	// ---- Janelinha com a lista (ao pousar o mouse no número) ------------------
@@ -516,6 +675,31 @@
 		fecharTimer = setTimeout(fecharJanela, 300);
 	}
 
+	function linhaDaJanela(item, l) {
+		const tr = texto("tr");
+		const tdNum = tr.appendChild(texto("td", "pdp-aud-num"));
+		if (l.href) {
+			const a = texto("a", "", l.numero);
+			a.href = l.href;
+			tdNum.appendChild(a);
+		} else tdNum.textContent = l.numero;
+		if (item.colunas === "atraso") {
+			tr.appendChild(texto("td", "pdp-aud-num", l.dataTexto));
+			const dias = diasDeAtraso(l.data);
+			tr.appendChild(texto("td", "pdp-aud-num" + (dias > DIAS_ANTIGA ? " pdp-aud-antiga" : ""), dias == null ? "" : plural(dias, "dia", "dias")));
+		} else if (item.colunas === "hora") {
+			tr.appendChild(texto("td", "pdp-aud-num", l.dataTexto.slice(11) || l.dataTexto));
+		} else {
+			tr.appendChild(texto("td", "pdp-aud-num", l.dataTexto));
+		}
+		tr.appendChild(texto("td", "", l.tipo));
+		const tdReu = tr.appendChild(texto("td", "pdp-aud-num"));
+		if (l.reuPreso) tdReu.appendChild(texto("span", "pdp-aud-selo", "Réu preso"));
+		return tr;
+	}
+
+	// Mostra as 10 primeiras linhas; ao rolar até perto do fim, acrescenta as
+	// seguintes, de 20 em 20, até a última.
 	function abrirJanela(link, item, resultado) {
 		fecharJanela();
 		if (!resultado.linhas.length) return;
@@ -526,40 +710,44 @@
 		const corpo = texto("div", "pdp-aud-jcorpo");
 		const tabela = texto("table");
 		const cab = texto("tr");
-		["Processo", item.pendentes ? "Data" : "Hora", item.pendentes ? "Atraso" : null, "Tipo", "Réu"].forEach((t) => {
-			if (t) cab.appendChild(texto("th", "", t));
-		});
+		const titulos = { atraso: ["Processo", "Data", "Atraso", "Tipo", "Réu"], hora: ["Processo", "Hora", "Tipo", "Réu"], data: ["Processo", "Data", "Tipo", "Réu"] }[item.colunas];
+		titulos.forEach((t) => cab.appendChild(texto("th", "", t)));
 		tabela.appendChild(texto("thead")).appendChild(cab);
 		const tbody = tabela.appendChild(texto("tbody"));
 		const linhas = resultado.linhas.slice().sort((a, b) => (a.data && b.data ? a.data - b.data : 0));
-		linhas.forEach((l) => {
-			const tr = tbody.appendChild(texto("tr"));
-			const tdNum = tr.appendChild(texto("td", "pdp-aud-num"));
-			if (l.href) {
-				const a = texto("a", "", l.numero);
-				a.href = l.href;
-				tdNum.appendChild(a);
-			} else tdNum.textContent = l.numero;
-			if (item.pendentes) {
-				tr.appendChild(texto("td", "pdp-aud-num", l.dataTexto));
-				const dias = diasDeAtraso(l.data);
-				tr.appendChild(texto("td", "pdp-aud-num" + (dias > DIAS_ANTIGA ? " pdp-aud-antiga" : ""), dias == null ? "" : plural(dias, "dia", "dias")));
-			} else {
-				tr.appendChild(texto("td", "pdp-aud-num", l.dataTexto.slice(11) || l.dataTexto));
-			}
-			tr.appendChild(texto("td", "", l.tipo));
-			const tdReu = tr.appendChild(texto("td", "pdp-aud-num"));
-			if (l.reuPreso) tdReu.appendChild(texto("span", "pdp-aud-selo", "Réu preso"));
+		const rodape = texto("div", "pdp-aud-jrodape");
+		let mostradas = 0;
+		const atualizarRodape = () => {
+			const partes = [];
+			if (linhas.length > LINHAS_INICIAIS) partes.push(linhas.length + " na lista: role para ver as demais.");
+			else if (resultado.lendo) partes.push("Lendo as demais páginas do Projudi…");
+			else if (resultado.total > linhas.length) partes.push("Mostrando " + linhas.length + " de " + resultado.total + ".");
+			partes.push("Clique no número para abrir a tela do Projudi.");
+			rodape.textContent = partes.join(" ");
+		};
+		const acrescentar = (quantas) => {
+			const fim = Math.min(linhas.length, mostradas + quantas);
+			for (; mostradas < fim; mostradas++) tbody.appendChild(linhaDaJanela(item, linhas[mostradas]));
+			atualizarRodape();
+		};
+		acrescentar(LINHAS_INICIAIS);
+		corpo.addEventListener("scroll", () => {
+			if (mostradas < linhas.length && corpo.scrollTop + corpo.clientHeight >= corpo.scrollHeight - 40) acrescentar(LINHAS_POR_VEZ);
 		});
 		corpo.appendChild(tabela);
 		j.appendChild(corpo);
-		const faltam = resultado.total - resultado.linhas.length;
-		j.appendChild(texto("div", "pdp-aud-jrodape",
-			(faltam > 0 ? "Mostrando " + resultado.linhas.length + " de " + resultado.total + ". " : "") + "Clique no número para abrir a Listagem de Audiências."));
+		j.appendChild(rodape);
 		j.addEventListener("mouseenter", () => clearTimeout(fecharTimer));
 		j.addEventListener("mouseleave", agendarFechar);
 		document.body.appendChild(j);
 		janela = j;
+		// A janelinha fica com a altura das 10 primeiras linhas; já põe mais
+		// uma leva abaixo delas, para a barra de rolagem aparecer.
+		const decima = tbody.rows[LINHAS_INICIAIS - 1];
+		if (decima && mostradas < linhas.length) {
+			corpo.style.maxHeight = Math.ceil(decima.offsetTop + decima.offsetHeight + 1) + "px";
+			acrescentar(LINHAS_POR_VEZ);
+		}
 		// Abaixo do número (ou acima, se não couber), sem sair da tela.
 		const r = link.getBoundingClientRect();
 		const largura = j.offsetWidth;
@@ -571,46 +759,80 @@
 		j.style.top = Math.max(8, y) + "px";
 	}
 
-	function mostrarTotal(celula, item, resultado, envio) {
-		const link = document.createElement("a");
-		link.href = LISTAGEM;
-		link.title = "Abrir a Listagem de Audiências (" + item.nomeSituacao + ")";
-		const span = document.createElement("span");
-		span.className = "contador";
-		span.id = item.spanId;
-		span.textContent = String(resultado.total);
-		link.appendChild(span);
-		link.addEventListener("click", (ev) => {
-			ev.preventDefault();
-			fecharJanela();
-			const nome = ev.ctrlKey || ev.metaKey || ev.shiftKey ? "pdpAudiencias" + Date.now() : "";
-			// Janela aberta já no clique (senão o navegador a bloqueia).
-			if (nome) window.open("about:blank", nome);
-			abrir(envio, nome);
-		});
-		let abrirTimer = null;
-		link.addEventListener("mouseenter", () => {
-			clearTimeout(fecharTimer);
-			clearTimeout(abrirTimer);
-			abrirTimer = setTimeout(() => abrirJanela(link, item, resultado), 250);
-		});
-		link.addEventListener("mouseleave", () => {
-			clearTimeout(abrirTimer);
-			agendarFechar();
-		});
-		mostrarLinha(celula.closest("tr"), resultado.total > 0);
+	// Mostra (ou atualiza) o número. estado = { resultado, envio, provisorio }:
+	// o link é criado uma vez e lê o estado do momento ao ser usado (os
+	// números das futuras mudam enquanto as páginas chegam).
+	function mostrarTotal(celula, item, estado) {
+		const resultado = estado.resultado;
+		let link = celula.__pdpAudLink;
+		if (!link || !celula.contains(link)) {
+			link = document.createElement("a");
+			link.href = LISTAGEM;
+			link.title = "Abrir a tela do Projudi (" + item.nomeSituacao + ")";
+			const span = document.createElement("span");
+			span.className = "contador" + (item.preso ? " pdp-aud-num-preso" : "");
+			span.id = item.spanId;
+			link.appendChild(span);
+			link.addEventListener("click", (ev) => {
+				ev.preventDefault();
+				fecharJanela();
+				const nome = ev.ctrlKey || ev.metaKey || ev.shiftKey ? "pdpAudiencias" + Date.now() : "";
+				// Janela aberta já no clique (senão o navegador a bloqueia).
+				if (nome) window.open("about:blank", nome);
+				abrir(link.__pdpEstado.envio, nome);
+			});
+			let abrirTimer = null;
+			link.addEventListener("mouseenter", () => {
+				clearTimeout(fecharTimer);
+				clearTimeout(abrirTimer);
+				abrirTimer = setTimeout(() => abrirJanela(link, item, link.__pdpEstado.resultado), 250);
+			});
+			link.addEventListener("mouseleave", () => {
+				clearTimeout(abrirTimer);
+				agendarFechar();
+			});
+			celula.__pdpAudLink = link;
+		}
+		link.__pdpEstado = estado;
+		const span = link.querySelector("span.contador");
+		const valor = estado.total == null ? "…" : String(estado.total);
+		if (span.textContent !== valor) span.textContent = valor;
+		span.title = estado.total == null ? "Lendo as páginas da Busca de Audiências…" : estado.provisorio ? "Conferindo as datas nas demais páginas…" : "";
+		mostrarLinha(celula.closest("tr"), estado.total == null || estado.total > 0);
 		const filhos = [link];
-		const detalhe = item.pendentes ? detalheDasPendentes(resultado) : null;
+		let detalhe = null;
+		if (item.pendentes) detalhe = detalheDasPendentes(resultado);
+		else if (item.fonte === "pauta" && !resultado.lendo && !resultado.completo && resultado.linhas.length) {
+			detalhe = detalheCom([texto("span", "", "nas " + resultado.linhas.length + " primeiras")]);
+		}
 		if (detalhe) filhos.push(detalhe);
-		celula.replaceChildren(...filhos);
+		if (celula.firstChild !== link || celula.childNodes.length !== filhos.length || detalhe) celula.replaceChildren(...filhos);
 	}
 
 	function naoDisponivel(celula) {
 		const aviso = document.createElement("span");
 		aviso.textContent = "não disponível";
-		aviso.title = "Não foi possível abrir a Listagem de Audiências agora.";
+		aviso.title = "Não foi possível abrir a tela de audiências do Projudi agora.";
 		celula.replaceChildren(aviso);
+		celula.__pdpAudLink = null;
 		mostrarLinha(celula.closest("tr"), true);
+	}
+
+	// Futuras (e com réu preso), a partir do que já se leu da Buscar Pauta.
+	// Enquanto as páginas chegam: "Futuras" = total da busca − pendentes − de
+	// hoje (se essas duas foram contadas), e réu preso fica em "…". Com todas
+	// as páginas lidas, os dois são contados pela data de cada audiência.
+	function estadoDaPauta(item, resultado, envio, totais) {
+		const linhas = resultado.linhas.filter(item.filtro);
+		const filtrado = { total: linhas.length, linhas, completo: resultado.completo, lendo: !!resultado.lendo };
+		if (resultado.completo) return { resultado: filtrado, envio, total: linhas.length, provisorio: false };
+		// Faltam páginas (ainda chegando ou que não vieram): as futuras pela
+		// conta acima; réu preso, só no fim (ou nas linhas lidas).
+		let total = null;
+		if (!item.preso && totais.pendentes != null && totais.hoje != null) total = Math.max(0, resultado.total - totais.pendentes - totais.hoje);
+		else if (!resultado.lendo) total = linhas.length;
+		if (total != null) filtrado.total = total;
+		return { resultado: filtrado, envio, total, provisorio: !!resultado.lendo };
 	}
 
 	// A contagem é refeita a cada vez que a aba é carregada ou atualizada:
@@ -624,39 +846,64 @@
 	let rodada = 0;
 	async function atualizar() {
 		if (!naAnaliseDeJuntadas()) return;
-		const tabela = acharTabelaParaRealizar();
-		if (!tabela && !ITENS.every((item) => document.querySelector("tr[" + item.attr + "]"))) {
+		const tabela = acharTabelaAudiencias(acharTabelaParaRealizar());
+		if (!tabela) {
 			console.log(TAG, "quadro \"Para Realizar\" não encontrado na Análise de Juntadas");
 			return;
 		}
 		instalarEstilo();
 		fecharJanela();
 		const minha = ++rodada;
-		const celulas = ITENS.map((item) => celulaDoTotal(tabela, item));
-		celulas.forEach(mostrarEspera);
-		let base;
+		const celulas = {};
+		ITENS.forEach((item) => {
+			celulas[item.id] = celulaDoTotal(tabela, item);
+			mostrarEspera(celulas[item.id]);
+		});
+		const totais = { pendentes: null, hoje: null };
+		const listagem = ITENS.filter((item) => item.fonte === "listagem");
+		const pauta = ITENS.filter((item) => item.fonte === "pauta");
+		let base = null;
 		try {
 			base = await lerFormulario();
 		} catch (erro) {
 			if (minha !== rodada) return;
 			console.warn(TAG, "não foi possível contar:", erro);
-			celulas.forEach(naoDisponivel);
-			return;
+			listagem.forEach((item) => naoDisponivel(celulas[item.id]));
 		}
 		// Uma pesquisa depois da outra, para não embaralhar a sessão do Projudi.
-		for (let i = 0; i < ITENS.length; i++) {
-			const item = ITENS[i];
+		for (const item of base ? listagem : []) {
 			const envio = envioDe(base, item);
 			try {
 				const resultado = await pesquisar(envio, item);
 				if (minha !== rodada) return;
 				console.log(TAG, item.id + ": total", resultado.total, "| linhas lidas", resultado.linhas.length);
-				mostrarTotal(celulas[i], item, resultado, envio);
+				totais[item.id] = resultado.total;
+				mostrarTotal(celulas[item.id], item, { resultado, envio, total: resultado.total });
 			} catch (erro) {
 				if (minha !== rodada) return;
 				console.warn(TAG, item.id + ": não foi possível contar:", erro);
-				naoDisponivel(celulas[i]);
+				naoDisponivel(celulas[item.id]);
 			}
+		}
+		if (minha !== rodada) return;
+		// Futuras: a Buscar Pauta, lida até a última página em segundo plano.
+		try {
+			const basePauta = await lerFormularioPauta();
+			if (minha !== rodada) return;
+			const envio = envioDe(basePauta, pauta[0]);
+			const mostrar = (resultado) => {
+				if (minha !== rodada) return;
+				pauta.forEach((item) => mostrarTotal(celulas[item.id], item, estadoDaPauta(item, resultado, envio, totais)));
+			};
+			const resultado = await pesquisar(envio, pauta[0], MAX_PAGINAS_PAUTA, mostrar);
+			if (minha !== rodada) return;
+			console.log(TAG, "futuras: total da busca", resultado.total, "| linhas lidas", resultado.linhas.length,
+				"| futuras", resultado.linhas.filter(pauta[0].filtro).length, "| com réu preso", resultado.linhas.filter(pauta[1].filtro).length);
+			mostrar(resultado);
+		} catch (erro) {
+			if (minha !== rodada) return;
+			console.warn(TAG, "futuras: não foi possível contar:", erro);
+			pauta.forEach((item) => naoDisponivel(celulas[item.id]));
 		}
 	}
 
