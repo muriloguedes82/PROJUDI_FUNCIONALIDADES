@@ -567,6 +567,7 @@
 			".pdp-aud-detalhe .pdp-aud-preso { color: #d00000; font-weight: bold; }",
 			".pdp-aud-detalhe .pdp-aud-sep { color: #aaa; margin: 0 4px; }",
 			"span.contador.pdp-aud-num-preso { color: #d00000; }",
+			"html.pdp-vm .pdp-vm-blocos span.pdp-aud-espera { font-size: 28px; font-weight: 700; line-height: 1.1; color: var(--vm-fraco, #999); }",
 			"html.pdp-vm .pdp-vm-blocos span.contador.pdp-aud-num-preso { color: var(--vm-urgente, #d00000); }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe { display: block; margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--vm-suave, #555); }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe .pdp-aud-preso { color: var(--vm-urgente, #d00000); }",
@@ -619,8 +620,11 @@
 	}
 
 	function mostrarEspera(celula) {
+		// Sem a classe "contador": "Ocultar contadores zerados"
+		// (mesaAnalistaContadores.js) leria o "…" como zero e esconderia a
+		// linha enquanto conta.
 		const espera = document.createElement("span");
-		espera.className = "contador";
+		espera.className = "pdp-aud-espera";
 		espera.textContent = "…";
 		espera.title = "Contando…";
 		celula.replaceChildren(espera);
@@ -770,9 +774,9 @@
 			link.href = LISTAGEM;
 			link.title = "Abrir a tela do Projudi (" + item.nomeSituacao + ")";
 			const span = document.createElement("span");
-			span.className = "contador" + (item.preso ? " pdp-aud-num-preso" : "");
 			span.id = item.spanId;
 			link.appendChild(span);
+			link.__pdpSpan = span;
 			link.addEventListener("click", (ev) => {
 				ev.preventDefault();
 				fecharJanela();
@@ -794,8 +798,11 @@
 			celula.__pdpAudLink = link;
 		}
 		link.__pdpEstado = estado;
-		const span = link.querySelector("span.contador");
+		const span = link.__pdpSpan;
 		const valor = estado.total == null ? "…" : String(estado.total);
+		// "contador" só com número (ver mostrarEspera).
+		const classe = (estado.total == null ? "pdp-aud-espera" : "contador") + (item.preso ? " pdp-aud-num-preso" : "");
+		if (span.className !== classe) span.className = classe;
 		if (span.textContent !== valor) span.textContent = valor;
 		span.title = estado.total == null ? "Lendo as páginas da Busca de Audiências…" : estado.provisorio ? "Conferindo as datas nas demais páginas…" : "";
 		mostrarLinha(celula.closest("tr"), estado.total == null || estado.total > 0);
