@@ -984,9 +984,9 @@
 			detalhe = detalheCom([texto("span", "", "nas " + resultado.linhas.length + " primeiras")]);
 		}
 		if (detalhe) filhos.push(detalhe);
-		// Pendentes e futuras com réu preso: o número só chega no fim; as
-		// futuras mostram um número enquanto as páginas ainda chegam.
-		if (estado.total == null || estado.provisorio) filhos.push(avisoCarregando(celula));
+		// Só enquanto o número ainda não existe (pedido do usuário): com o
+		// total já na tela, não aparece, mesmo com páginas ainda chegando.
+		if (estado.total == null) filhos.push(avisoCarregando(celula));
 		const iguais = filhos.length === celula.childNodes.length && filhos.every((f, i) => celula.childNodes[i] === f);
 		if (!iguais) celula.replaceChildren(...filhos);
 	}
