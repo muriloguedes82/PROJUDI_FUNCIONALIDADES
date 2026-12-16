@@ -795,6 +795,8 @@
 			"#pdp-aud-janela .pdp-aud-selo { display: inline-block; padding: 0 6px; border-radius: 9px; background: #fde2e2; color: #b00000; font-size: 11px; font-weight: bold; white-space: nowrap; }",
 			"#pdp-aud-janela .pdp-aud-jtipos { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; border-bottom: 1px solid #eee; background: #fbfbf6; }",
 			"#pdp-aud-janela [hidden] { display: none !important; }",
+			"#pdp-aud-janela .pdp-aud-jcarregando { margin-left: 8px; font-weight: normal; font-style: italic; font-size: 11px; color: #9a5b06; animation: pdp-aud-pulsar 1.2s ease-in-out infinite; }",
+			"@keyframes pdp-aud-pulsar { 50% { opacity: .45; } }",
 			"#pdp-aud-janela .pdp-aud-jtipo { padding: 1px 7px; border: 1px solid #e0dcc8; border-radius: 9px; background: #fff; font-size: 11px; color: #444; white-space: nowrap; }",
 			"#pdp-aud-janela .pdp-aud-jtipo b { color: #222; }",
 			"#pdp-aud-janela .pdp-aud-jtipo[data-tipo] { cursor: pointer; }",
@@ -1208,6 +1210,10 @@
 		j.setAttribute("role", "dialog");
 		const titulo = texto("div", "pdp-aud-jtitulo");
 		const nomeDaLista = titulo.appendChild(texto("span", "", item.titulo + " (" + resultado.total + ")"));
+		// "carregando…" ao lado do título só enquanto as páginas chegam
+		// (pedido do usuário); some quando a lista está completa.
+		const carregandoTitulo = nomeDaLista.appendChild(texto("span", "pdp-aud-jcarregando", "carregando…"));
+		carregandoTitulo.hidden = !resultado.lendo;
 		j.appendChild(titulo);
 		// Mudam enquanto as páginas chegam (ver j.__pdpAtualizar).
 		let resultadoAtual = resultado;
@@ -1405,7 +1411,8 @@
 			if (!novo || novo === resultadoAtual) return;
 			resultadoAtual = novo;
 			todas = ordenarPorData(novo.linhas);
-			nomeDaLista.textContent = item.titulo + " (" + novo.total + ")";
+			nomeDaLista.firstChild.textContent = item.titulo + " (" + novo.total + ")";
+			carregandoTitulo.hidden = !novo.lendo;
 			resumoPorTipo(tipos, todas, tiposEscolhidos, !!novo.lendo);
 			busca.hidden = todas.length <= LINHAS_INICIAIS && !busca.value;
 			const antes = linhas;
