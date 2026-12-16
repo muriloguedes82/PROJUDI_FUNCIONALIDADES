@@ -781,7 +781,10 @@
 			"#pdp-aud-janela .pdp-aud-jtitulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 8px 5px 10px; font-weight: bold; background: #eef0e4; border-bottom: 1px solid #d6dac8; border-radius: 6px 6px 0 0; }",
 			"#pdp-aud-janela .pdp-aud-jbaixar { display: inline-flex; gap: 4px; flex: none; }",
 			"#pdp-aud-janela .pdp-aud-jbotao { padding: 2px 8px; border: 1px solid #b9bfa8; border-radius: 4px; background: #fff; font: bold 11px Arial, Helvetica, sans-serif; color: #3e4034; cursor: pointer; }",
-			"#pdp-aud-janela .pdp-aud-jbotao:hover { background: #fff8e6; border-color: #a08a50; }",
+			"#pdp-aud-janela .pdp-aud-jbotao:hover:not(:disabled) { background: #fff8e6; border-color: #a08a50; }",
+			"#pdp-aud-janela .pdp-aud-jbotao:disabled { cursor: progress; color: #8a6a1a; background: #fff8e0; }",
+			"#pdp-aud-janela .pdp-aud-javiso { padding: 6px 10px; background: #fff8d8; border-bottom: 1px solid #e5d48a; color: #5a4a10; font-size: 11px; }",
+			"#pdp-aud-janela .pdp-aud-javiso.pdp-aud-javiso-ok { background: #e6f2e3; border-color: #b7d3b0; color: #2f5d2a; }",
 			// Altura de 10 linhas; as demais, rolando a janelinha.
 			"#pdp-aud-janela .pdp-aud-jcorpo { max-height: 282px; overflow: auto; overscroll-behavior: contain; }",
 			"#pdp-aud-janela table { border-collapse: collapse; width: 100%; }",
@@ -1079,13 +1082,31 @@
 
 	// PDF: abre a lista numa página de impressão, já formatada; na janela de
 	// impressão do navegador, escolha "Salvar como PDF".
-	function baixarPdf(item, linhas, titulo) {
-		const { cab, corpo } = tabelaParaExportar(item, linhas);
+	// A janela do PDF precisa ser aberta no próprio clique (senão o navegador
+	// a bloqueia); se a lista ainda está carregando, ela abre com um aviso e
+	// é preenchida no fim.
+	function abrirJanelaPdf() {
 		const janelaPdf = window.open("", "_blank");
 		if (!janelaPdf) {
 			alert("O navegador bloqueou a janela do PDF. Permita janelas (pop-ups) para o Projudi e tente de novo.");
-			return;
+			return null;
 		}
+		return janelaPdf;
+	}
+
+	function avisoNaJanelaPdf(janelaPdf, mensagem) {
+		if (!janelaPdf || janelaPdf.closed) return;
+		janelaPdf.document.open();
+		janelaPdf.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Carregando…</title></head>' +
+			'<body style="font: 14px Arial, Helvetica, sans-serif; color: #333; margin: 40px"><p style="padding: 12px 14px; background: #fff8d8; border: 1px solid #e5d48a; border-radius: 6px">⏳ ' +
+			htmlTexto(mensagem) + "</p></body></html>");
+		janelaPdf.document.close();
+	}
+
+	function baixarPdf(item, linhas, titulo, janelaJaAberta) {
+		const { cab, corpo } = tabelaParaExportar(item, linhas);
+		const janelaPdf = janelaJaAberta || abrirJanelaPdf();
+		if (!janelaPdf || janelaPdf.closed) return;
 		const agora = new Date();
 		const quando = agora.toLocaleDateString("pt-BR") + " " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 		const html = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + htmlTexto(nomeDoArquivo(item, "pdf").replace(/\.pdf$/, "")) + "</title><style>" +
@@ -1105,6 +1126,34 @@
 		janelaPdf.document.close();
 		janelaPdf.focus();
 		setTimeout(() => janelaPdf.print(), 300);
+	}
+
+	// Esperas pelo fim da leitura das páginas (botões de baixar acionados
+	// antes de a lista ficar completa): item.id → [{ progresso, pronto, falhou }].
+	const esperas = new Map();
+
+	function avisarEsperas(item, resultado) {
+		const lista = esperas.get(item.id);
+		if (!lista) return;
+		if (resultado && resultado.lendo) {
+			lista.forEach((e) => e.progresso(resultado));
+			return;
+		}
+		esperas.delete(item.id);
+		lista.forEach((e) => (resultado ? e.pronto(resultado) : e.falhou()));
+	}
+
+	function ordenarPorData(linhas) {
+		return linhas.slice().sort((a, b) => (a.data && b.data ? a.data - b.data : 0));
+	}
+
+	// Etiquetas de tipo marcadas (tipo exato) e texto digitado, juntos.
+	function filtrarLinhas(todas, tipos, textoBusca) {
+		const q = semAcento(textoBusca || "").replace(/[.\-\s]/g, "");
+		if (!q && !tipos.size) return todas;
+		return todas.filter((l) =>
+			(!tipos.size || tipos.has(tipoCurto(l.tipo))) &&
+			(!q || (semAcento(l.numero) + semAcento(l.tipo)).replace(/[.\-\s]/g, "").includes(q)));
 	}
 
 	// "Audiência de Instrução e Julgamento" → "Instrução e Julgamento".
@@ -1145,7 +1194,7 @@
 		const titulo = texto("div", "pdp-aud-jtitulo");
 		titulo.appendChild(texto("span", "", item.titulo + " (" + resultado.total + ")"));
 		j.appendChild(titulo);
-		const todas = resultado.linhas.slice().sort((a, b) => (a.data && b.data ? a.data - b.data : 0));
+		const todas = ordenarPorData(resultado.linhas);
 		// Baixar: a lista toda ou, com o filtro em uso, só as encontradas.
 		const botoes = titulo.appendChild(texto("span", "pdp-aud-jbaixar"));
 		let filtroEmUso = () => false;
@@ -1155,14 +1204,71 @@
 			if (busca && busca.value.trim()) partes.push("filtro: " + busca.value.trim());
 			return item.titulo + (partes.length ? " — " + partes.join(" · ") : "");
 		};
-		[["Excel", "Baixar a lista em planilha do Excel (.xlsx)", () => baixarExcel(item, linhas, tituloDoArquivo())],
-			["PDF", "Abrir a lista para salvar em PDF", () => baixarPdf(item, linhas, tituloDoArquivo())]].forEach(([nome, dica, acao]) => {
+		// Se as páginas ainda estão chegando, o arquivo espera a lista
+		// completa (todas as audiências precisam constar dele): o botão mostra
+		// "⏳ carregando…" e uma faixa na janelinha explica e mostra o
+		// andamento. Os filtros valem como estavam no clique.
+		let aguardando = 0;
+		let faixa = null;
+		const mostrarFaixa = (mensagem, pronto) => {
+			if (!faixa) {
+				faixa = texto("div", "pdp-aud-javiso");
+				titulo.after(faixa);
+			}
+			faixa.classList.toggle("pdp-aud-javiso-ok", !!pronto);
+			faixa.textContent = mensagem;
+		};
+		const gerar = (nome, linhasFinais, tituloArq, janelaPdf) => {
+			if (nome === "Excel") baixarExcel(item, linhasFinais, tituloArq);
+			else baixarPdf(item, linhasFinais, tituloArq, janelaPdf);
+		};
+		[["Excel", "Baixar a lista em planilha do Excel (.xlsx)"], ["PDF", "Abrir a lista para salvar em PDF"]].forEach(([nome, dica]) => {
 			const b = botoes.appendChild(texto("button", "pdp-aud-jbotao", "⬇ " + nome));
 			b.type = "button";
 			b.title = dica;
 			b.addEventListener("click", (ev) => {
 				ev.preventDefault();
-				acao();
+				if (b.disabled) return;
+				const tiposNoClique = new Set(tiposEscolhidos);
+				const textoNoClique = busca ? busca.value : "";
+				const tituloArq = tituloDoArquivo();
+				const atual = link.__pdpEstado ? link.__pdpEstado.resultado : resultado;
+				if (!atual.lendo) {
+					gerar(nome, filtrarLinhas(ordenarPorData(atual.linhas), tiposNoClique, textoNoClique), tituloArq);
+					return;
+				}
+				const janelaPdf = nome === "PDF" ? abrirJanelaPdf() : null;
+				if (nome === "PDF" && !janelaPdf) return;
+				const espera = "Carregando todas as audiências: o " + nome + " será gerado assim que a última página do Projudi chegar.";
+				avisoNaJanelaPdf(janelaPdf, espera);
+				aguardando++;
+				b.disabled = true;
+				b.textContent = "⏳ carregando…";
+				// Andamento: "70 de 581" quando o total já é conhecido (futuras).
+				const andamento = (r) => "(" + (item.estimativa && r.total ? r.linhas.length + " de " + r.total : r.linhas.length + " lidas até agora") + ")";
+				mostrarFaixa("⏳ " + espera + " " + andamento(atual));
+				const terminar = () => {
+					aguardando--;
+					b.disabled = false;
+					b.textContent = "⬇ " + nome;
+				};
+				if (!esperas.has(item.id)) esperas.set(item.id, []);
+				esperas.get(item.id).push({
+					progresso: (r) => {
+						if (janela === j) mostrarFaixa("⏳ " + espera + " " + andamento(r));
+					},
+					pronto: (r) => {
+						terminar();
+						const finais = filtrarLinhas(ordenarPorData(r.linhas), tiposNoClique, textoNoClique);
+						if (janela === j) mostrarFaixa("✓ Lista completa (" + r.linhas.length + "): " + nome + " gerado com " + plural(finais.length, "audiência", "audiências") + ".", true);
+						gerar(nome, finais, tituloArq, janelaPdf);
+					},
+					falhou: () => {
+						terminar();
+						if (janela === j) mostrarFaixa("Não foi possível ler todas as páginas agora; o " + nome + " não foi gerado. Tente de novo pelo ↻.");
+						avisoNaJanelaPdf(janelaPdf, "Não foi possível ler todas as páginas do Projudi agora. Feche esta janela e tente de novo.");
+					},
+				});
 			});
 		});
 		const tipos = resumoPorTipo(todas);
@@ -1209,16 +1315,13 @@
 		// etiqueta a desmarca.
 		const tiposEscolhidos = new Set();
 		const aplicarFiltro = () => {
-			const q = busca ? semAcento(busca.value).replace(/[.\-\s]/g, "") : "";
-			linhas = !q && !tiposEscolhidos.size ? todas : todas.filter((l) =>
-				(!tiposEscolhidos.size || tiposEscolhidos.has(tipoCurto(l.tipo))) &&
-				(!q || (semAcento(l.numero) + semAcento(l.tipo)).replace(/[.\-\s]/g, "").includes(q)));
+			linhas = filtrarLinhas(todas, tiposEscolhidos, busca ? busca.value : "");
 			tbody.replaceChildren();
 			mostradas = 0;
 			corpo.scrollTop = 0;
 			acrescentar(LINHAS_INICIAIS + LINHAS_POR_VEZ);
 		};
-		filtroEmUso = () => tiposEscolhidos.size > 0 || (!!busca && (!!busca.value.trim() || document.activeElement === busca));
+		filtroEmUso = () => aguardando > 0 || tiposEscolhidos.size > 0 || (!!busca && (!!busca.value.trim() || document.activeElement === busca));
 		if (tipos) {
 			tipos.addEventListener("click", (ev) => {
 				const etiqueta = ev.target.closest(".pdp-aud-jtipo");
@@ -1334,9 +1437,11 @@
 		if (estado.total == null) filhos.push(avisoCarregando(celula));
 		const iguais = filhos.length === celula.childNodes.length && filhos.every((f, i) => celula.childNodes[i] === f);
 		if (!iguais) celula.replaceChildren(...filhos);
+		avisarEsperas(item, resultado);
 	}
 
-	function naoDisponivel(celula) {
+	function naoDisponivel(celula, item) {
+		if (item) avisarEsperas(item, null);
 		const aviso = document.createElement("span");
 		aviso.textContent = "não disponível";
 		aviso.title = "Não foi possível abrir a tela de audiências do Projudi agora.";
@@ -1443,7 +1548,7 @@
 		} catch (erro) {
 			if (minha !== rodada) return;
 			console.warn(TAG, "não foi possível contar:", erro);
-			listagem.forEach((item) => naoDisponivel(celulas[item.id]));
+			listagem.forEach((item) => naoDisponivel(celulas[item.id], item));
 		}
 		// Uma pesquisa depois da outra, para não embaralhar a sessão do Projudi.
 		for (const item of base ? listagem : []) {
@@ -1457,7 +1562,7 @@
 			} catch (erro) {
 				if (minha !== rodada) return;
 				console.warn(TAG, item.id + ": não foi possível contar:", erro);
-				naoDisponivel(celulas[item.id]);
+				naoDisponivel(celulas[item.id], item);
 			}
 		}
 		if (minha !== rodada) return;
@@ -1477,7 +1582,7 @@
 		} catch (erro) {
 			if (minha !== rodada) return;
 			console.warn(TAG, "futuras: não foi possível contar:", erro);
-			pauta.forEach((item) => naoDisponivel(celulas[item.id]));
+			pauta.forEach((item) => naoDisponivel(celulas[item.id], item));
 		}
 	}
 
