@@ -727,7 +727,10 @@
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe { display: block; margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--vm-suave, #555); }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe .pdp-aud-preso { color: var(--vm-urgente, #d00000); }",
 			// No cartão estreito do visual novo: uma informação por linha.
-			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe > span:not(.pdp-aud-sep) { display: block; white-space: nowrap; }",
+			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe > span:not(.pdp-aud-sep), html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe > a { display: block; white-space: nowrap; }",
+			".pdp-aud-detalhe a.pdp-aud-processo { font-size: inherit !important; font-weight: normal !important; color: inherit !important; text-decoration: underline !important; font-variant-numeric: tabular-nums; }",
+			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe.pdp-aud-futuras { font-size: 11px; }",
+			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe a.pdp-aud-processo { font-size: 10.5px !important; letter-spacing: -.02em; }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe > .pdp-aud-sep { display: none; }",
 			"#pdp-aud-janela { position: fixed; z-index: 2147483000; background: #fff; color: #222; border: 1px solid #b9bfa8; border-radius: 6px;",
 			"  box-shadow: 0 6px 22px rgba(0,0,0,.22); font: 12px Arial, Helvetica, sans-serif; max-width: 640px; min-width: 380px; }",
@@ -826,6 +829,31 @@
 		}
 		if (!resultado.completo) partes.push(texto("span", "", "nas " + resultado.linhas.length + " primeiras"));
 		return detalheCom(partes);
+	}
+
+	// Abaixo das futuras (pedido do usuário), em duas linhas: a data da
+	// audiência mais próxima e o número único do processo dela (link para o
+	// processo). Só com todas as páginas lidas.
+	function detalheDasFuturas(resultado) {
+		const comData = resultado.linhas.filter((l) => l.data);
+		const proxima = comData.reduce((a, l) => (!a || l.data < a.data ? l : a), null);
+		const partes = [];
+		if (proxima) {
+			const quando = texto("span", "", "mais próxima: " + proxima.dataTexto.slice(0, 10));
+			quando.title = proxima.dataTexto + (proxima.tipo ? " — " + proxima.tipo : "");
+			partes.push(quando);
+			let numero;
+			if (proxima.href) {
+				numero = texto("a", "pdp-aud-processo", proxima.numero);
+				numero.href = proxima.href;
+				numero.title = "Abrir o processo";
+			} else numero = texto("span", "pdp-aud-processo", proxima.numero);
+			partes.push(numero);
+		}
+		if (!resultado.completo && resultado.linhas.length) partes.push(texto("span", "", "nas " + resultado.linhas.length + " primeiras"));
+		const detalhe = detalheCom(partes);
+		if (detalhe) detalhe.classList.add("pdp-aud-futuras");
+		return detalhe;
 	}
 
 	// ---- Janelinha com a lista (ao pousar o mouse no número) ------------------
@@ -980,9 +1008,7 @@
 		const filhos = [link];
 		let detalhe = null;
 		if (item.pendentes) detalhe = detalheDasPendentes(resultado);
-		else if (item.fonte === "pauta" && !resultado.lendo && !resultado.completo && resultado.linhas.length) {
-			detalhe = detalheCom([texto("span", "", "nas " + resultado.linhas.length + " primeiras")]);
-		}
+		else if (item.fonte === "pauta" && !resultado.lendo) detalhe = detalheDasFuturas(resultado);
 		if (detalhe) filhos.push(detalhe);
 		// Só enquanto o número ainda não existe (pedido do usuário): com o
 		// total já na tela, não aparece, mesmo com páginas ainda chegando.
