@@ -832,14 +832,14 @@
 	}
 
 	// Abaixo das futuras (pedido do usuário), em duas linhas: a data da
-	// audiência mais próxima e o número único do processo dela (link para o
+	// audiência mais antiga (a de data mais cedo; rótulo pedido pelo usuário) e o número único do processo dela (link para o
 	// processo). Só com todas as páginas lidas.
 	function detalheDasFuturas(resultado) {
 		const comData = resultado.linhas.filter((l) => l.data);
 		const proxima = comData.reduce((a, l) => (!a || l.data < a.data ? l : a), null);
 		const partes = [];
 		if (proxima) {
-			const quando = texto("span", "", "mais próxima: " + proxima.dataTexto.slice(0, 10));
+			const quando = texto("span", "", "mais antiga: " + proxima.dataTexto.slice(0, 10));
 			quando.title = proxima.dataTexto + (proxima.tipo ? " — " + proxima.tipo : "");
 			partes.push(quando);
 			let numero;
