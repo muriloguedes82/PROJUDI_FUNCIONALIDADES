@@ -2331,7 +2331,7 @@ CENAS.V77 = {
 			linha("Mandados aguardando análise de retorno:", num(49)) +
 			linha("Prestações Pecuniárias em atraso:", num(8)) +
 			"</table></fieldset>" +
-			'<fieldset class="pj-fieldset" id="quadroAud" style="display:none;border-color:#9cc6d6;background:linear-gradient(#dcecf2,#fff 40px)"><legend style="color:#1f6f8b">Audiências</legend><table class="pj-form" id="aud"></table></fieldset></div>');
+			'<fieldset class="pj-fieldset" id="quadroAud" style="display:none;border-color:#dfbd83;background:linear-gradient(#f6e6c6,#fff 40px)"><legend style="color:#9a5b06">Audiências</legend><table class="pj-form" id="aud"></table></fieldset></div>');
 		await S.titleCard("VÍDEO V77", "Quadro Audiências", "Pendentes, para hoje e futuras (com réu preso) na Análise de Juntadas.");
 		await S.cap("No Projudi, as <b>audiências pendentes</b>, <b>de hoje</b> e <b>futuras</b> só aparecem em <b>Audiências → Listagem</b> ou <b>Buscar Pauta</b>, pesquisando.", { ms: 4800 });
 		$("#quadroAud").style.display = "";

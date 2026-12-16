@@ -251,7 +251,7 @@
 	// do "Para Realizar", com tom de destaque (TOM_AUDIENCIAS, um dos modelos
 	// de visualMesa.css: azul, ambar, violeta, verdeagua, indigo).
 	const JUNTADAS_AUDIENCIAS_ATTRS = ["data-pdp-audiencias-pendentes", "data-pdp-audiencias-hoje", "data-pdp-audiencias-futuras", "data-pdp-audiencias-futuras-preso"];
-	const TOM_AUDIENCIAS = "azul";
+	const TOM_AUDIENCIAS = "ambar";
 	let juntadas = null; // { grade, esquerda, direita, principal, audiencias, subs, escrivao, tabelasOriginais }
 	function cartaoAudiencias() {
 		const j = juntadas;
