@@ -117,6 +117,7 @@
 			nomeSituacao: "Pendentes",
 			colunas: "atraso",
 			pendentes: true,
+			vermelho: true,
 		},
 		{
 			id: "hoje",
@@ -155,6 +156,7 @@
 			nomeSituacao: "Buscar Pauta, Não Movimentadas",
 			colunas: "data",
 			preso: true,
+			vermelho: true,
 			filtro: (l) => ehFutura(l) && l.reuPreso,
 		},
 	];
@@ -717,9 +719,9 @@
 			".pdp-aud-detalhe { margin-left: 10px; font-size: 11px; color: #555; font-weight: normal; white-space: normal; }",
 			".pdp-aud-detalhe .pdp-aud-preso { color: #d00000; font-weight: bold; }",
 			".pdp-aud-detalhe .pdp-aud-sep { color: #aaa; margin: 0 4px; }",
-			"span.contador.pdp-aud-num-preso { color: #d00000; }",
+			"span.contador.pdp-aud-num-vermelho { color: #d00000; }",
 			"html.pdp-vm .pdp-vm-blocos span.pdp-aud-espera { font-size: 28px; font-weight: 700; line-height: 1.1; color: var(--vm-fraco, #999); }",
-			"html.pdp-vm .pdp-vm-blocos span.contador.pdp-aud-num-preso { color: var(--vm-urgente, #d00000); }",
+			"html.pdp-vm .pdp-vm-blocos span.contador.pdp-aud-num-vermelho { color: var(--vm-urgente, #d00000); }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe { display: block; margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--vm-suave, #555); }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe .pdp-aud-preso { color: var(--vm-urgente, #d00000); }",
 			// No cartão estreito do visual novo: uma informação por linha.
@@ -957,7 +959,8 @@
 		const span = link.__pdpSpan;
 		const valor = estado.total == null ? "…" : String(estado.total);
 		// "contador" só com número (ver mostrarEspera).
-		const classe = (estado.total == null ? "pdp-aud-espera" : "contador") + (item.preso ? " pdp-aud-num-preso" : "");
+		// Em vermelho: pendentes e futuras com réu preso (pedido do usuário).
+		const classe = (estado.total == null ? "pdp-aud-espera" : "contador") + (item.vermelho ? " pdp-aud-num-vermelho" : "");
 		if (span.className !== classe) span.className = classe;
 		if (span.textContent !== valor) span.textContent = valor;
 		span.title = estado.total == null ? "Lendo as páginas da Busca de Audiências…" : estado.provisorio ? "Conferindo as datas nas demais páginas…" : "";

@@ -140,7 +140,7 @@ html.pdp-vm .pdp-vm-cartao.pdp-vm-audiencias { border-color: var(--vm-aud-borda)
 html.pdp-vm .pdp-vm-audiencias h4.pdp-vm-cartao-titulo { color: var(--vm-aud); }
 html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos td.pdp-vm-valor > a { color: var(--vm-aud); }
 html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos span.contador { color: var(--vm-aud); }
-html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos span.contador.pdp-aud-num-preso { color: var(--vm-urgente); }
+html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos span.contador.pdp-aud-num-vermelho { color: var(--vm-urgente); }
 html.pdp-vm .pdp-vm-vazio { padding: 7px 10px; border-radius: 6px; background: var(--vm-ok-suave); color: var(--vm-ok); font-size: 13px; }
 html.pdp-vm .pdp-vm-vazio[hidden] { display: none; }
 
