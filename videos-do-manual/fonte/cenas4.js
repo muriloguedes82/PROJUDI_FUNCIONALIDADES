@@ -2336,12 +2336,16 @@ CENAS.V77 = {
 		await S.cap("No Projudi, as <b>audiências pendentes</b>, <b>de hoje</b> e <b>futuras</b> só aparecem em <b>Audiências → Listagem</b> ou <b>Buscar Pauta</b>, pesquisando.", { ms: 4800 });
 		$("#quadroAud").style.display = "";
 		$("#aud").insertAdjacentHTML("beforeend", linha("Pendentes:", num(7, "vap") + '<span id="dap" style="margin-left:10px;font-size:11px;color:#555"><b style="color:#d00000">2 com réu preso</b> · 2 há mais de 30 dias · mais antiga: 06/10/2026 (71 dias)</span>', "lap") + linha("Para hoje:", num(3, "vah"), "lah") +
-			linha("Futuras:", num(581, "vaf"), "laf") + linha("Futuras (réu preso):", '<a class="link" style="font-weight:bold;color:#d00000"><u>28</u></a>', "lafp"));
+			linha("Próximos 7 dias:", num(4, "vas") + '<span style="margin-left:10px;font-size:11px;color:#d00000;font-weight:bold">3 com réu preso</span>', "las") +
+			linha("Futuras:", num(581, "vaf") + '<span style="margin-left:10px;font-size:11px;color:#555">mais antiga: 16/02/2028 · daqui a 14 meses · <u>0009289-94.2024.8.16.0033</u></span>', "laf") + linha("Futuras (réu preso):", '<a class="link" style="font-weight:bold;color:#d00000"><u>28</u></a>', "lafp"));
 		S.hl("#quadroAud", 3);
 		await S.cap("Na aba <b>Análise de Juntadas</b>, a extensão cria o quadro <b>Audiências</b>, logo abaixo do <b>Para Realizar</b> — cada número só aparece quando há pelo menos uma.", { ms: 5200 });
 		S.hlOff();
 		S.hl("#lap", 3);
 		await S.cap("Nas pendentes, também quantas são de <b>réu preso</b> (em vermelho), quantas passam de <b>30 dias</b> e a <b>mais antiga</b>.", { ms: 5000 });
+		S.hlOff();
+		S.hl("#las", 3);
+		await S.cap("<b>Próximos 7 dias</b>: as audiências de amanhã até daqui a uma semana, com quantas são de <b>réu preso</b>.", { ms: 4600 });
 		S.hlOff();
 		S.hl("#laf", 3);
 		await S.cap("<b>Futuras</b>: as não movimentadas de amanhã em diante (Buscar Pauta). O de <b>réu preso</b> aparece quando todas as páginas são lidas.", { ms: 5400 });

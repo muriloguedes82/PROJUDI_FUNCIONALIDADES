@@ -247,10 +247,10 @@
 	// vão para um quadro próprio; as demais seguem a regra dos subgrupos.
 	const JUNTADAS_ESCRIVAO = { titulo: "Da Mesa do Escrivão Criminal", attr: "data-pdp-total-escrivao" };
 	// Quadro "Audiências" (audienciasPendentes.js, versão 36): pendentes, para
-	// hoje, futuras e futuras com réu preso num cartão próprio, logo abaixo
+	// hoje, próximos 7 dias, futuras e futuras com réu preso num cartão próprio, logo abaixo
 	// do "Para Realizar", com tom de destaque (TOM_AUDIENCIAS, um dos modelos
 	// de visualMesa.css: azul, ambar, violeta, verdeagua, indigo).
-	const JUNTADAS_AUDIENCIAS_ATTRS = ["data-pdp-audiencias-pendentes", "data-pdp-audiencias-hoje", "data-pdp-audiencias-futuras", "data-pdp-audiencias-futuras-preso"];
+	const JUNTADAS_AUDIENCIAS_ATTRS = ["data-pdp-audiencias-pendentes", "data-pdp-audiencias-hoje", "data-pdp-audiencias-semana", "data-pdp-audiencias-futuras", "data-pdp-audiencias-futuras-preso"];
 	const TOM_AUDIENCIAS = "ambar";
 	let juntadas = null; // { grade, esquerda, direita, principal, audiencias, subs, escrivao, tabelasOriginais }
 	function cartaoAudiencias() {

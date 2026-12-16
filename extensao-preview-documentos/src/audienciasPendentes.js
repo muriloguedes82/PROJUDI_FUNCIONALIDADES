@@ -132,6 +132,20 @@
 			colunas: "hora",
 		},
 		{
+			id: "semana",
+			fonte: "pauta",
+			situacao: "2",
+			attr: "data-pdp-audiencias-semana",
+			spanId: "pdpAudienciasSemana",
+			rotulo: "Próximos 7 dias:",
+			dica: "Audiências ainda não movimentadas marcadas de amanhã até daqui a 7 dias (Buscar Pauta → Não Movimentadas)",
+			titulo: "Audiências nos próximos 7 dias",
+			nomeSituacao: "Buscar Pauta, Não Movimentadas",
+			colunas: "data",
+			largo: true,
+			filtro: (l) => ehDaSemana(l),
+		},
+		{
 			id: "futuras",
 			fonte: "pauta",
 			situacao: "2",
@@ -142,6 +156,7 @@
 			titulo: "Audiências futuras",
 			nomeSituacao: "Buscar Pauta, Não Movimentadas",
 			colunas: "data",
+			estimativa: true,
 			filtro: (l) => ehFutura(l),
 		},
 		{
@@ -403,7 +418,7 @@
 	// pesquisar). As páginas seguintes são pedidas no mesmo quadro, pela
 	// "Próxima Página" do próprio Projudi. aoAvancar(resultado parcial) é
 	// chamado a cada página lida.
-	async function pesquisarPauta(aoAvancar) {
+	async function pesquisarPauta(aoAvancar, cancelada) {
 		const candidatos = linksDoMenu(/^Buscar Pauta$/i).concat([LISTAGEM]);
 		const quadro = document.createElement("iframe");
 		quadro.setAttribute("data-pdp-aud-pauta", "");
@@ -445,6 +460,9 @@
 			const vistas = new Set(linhas.map(chave));
 			let inicio = inicioDaPagina(doc) || 1;
 			for (let n = 1; n < MAX_PAGINAS_PAUTA && linhas.length < total; n++) {
+				// Outra contagem começou (↻, aba recarregada): esta para aqui,
+				// para as duas não se misturarem na sessão do Projudi.
+				if (cancelada && cancelada()) throw new Error("contagem substituída por outra mais nova");
 				const link = doc.querySelector("#navigator a.arrowNextOn");
 				if (!link) break;
 				aoAvancar({ total, linhas: linhas.slice(), completo: false, lendo: true });
@@ -688,6 +706,26 @@
 		return !!l.data && l.data >= new Date(h.getFullYear(), h.getMonth(), h.getDate() + 1);
 	}
 
+	// De amanhã até daqui a 7 dias (inclusive).
+	function ehDaSemana(l) {
+		const h = hojeMeiaNoite();
+		return ehFutura(l) && l.data < new Date(h.getFullYear(), h.getMonth(), h.getDate() + 8);
+	}
+
+	// "daqui a 12 dias", "daqui a 14 meses", "daqui a 2 anos e 1 mês".
+	function distancia(data) {
+		const h = hojeMeiaNoite();
+		const dia = new Date(data.getFullYear(), data.getMonth(), data.getDate());
+		const dias = Math.round((dia - h) / DIA_MS);
+		if (dias < 60) return "daqui a " + plural(dias, "dia", "dias");
+		let meses = (dia.getFullYear() - h.getFullYear()) * 12 + dia.getMonth() - h.getMonth();
+		if (dia.getDate() < h.getDate()) meses--;
+		if (meses < 24) return "daqui a " + plural(meses, "mês", "meses");
+		const anos = Math.floor(meses / 12);
+		const resto = meses % 12;
+		return "daqui a " + plural(anos, "ano", "anos") + (resto ? " e " + plural(resto, "mês", "meses") : "");
+	}
+
 	function diasDeAtraso(data) {
 		if (!data) return null;
 		const dia = new Date(data.getFullYear(), data.getMonth(), data.getDate());
@@ -721,6 +759,12 @@
 			".pdp-aud-detalhe .pdp-aud-sep { color: #aaa; margin: 0 4px; }",
 			"span.contador.pdp-aud-num-vermelho { color: #d00000; }",
 			".pdp-aud-carregando { font-style: italic; color: #777; }",
+			"html.pdp-vm .pdp-vm-blocos tr.pdp-aud-linha-larga { grid-column: 1 / -1; }",
+			".pdp-aud-recontar { margin-left: 8px; padding: 0 5px; border: 1px solid transparent; border-radius: 4px; background: none; font: inherit; font-size: 13px; line-height: 1.2; color: inherit; cursor: pointer; vertical-align: middle; }",
+			".pdp-aud-recontar:hover:not(:disabled) { border-color: currentColor; }",
+			".pdp-aud-recontar:disabled { opacity: .45; cursor: default; }",
+			".pdp-aud-recontar.pdp-aud-girando { animation: pdp-aud-girar 1s linear infinite; }",
+			"@keyframes pdp-aud-girar { to { transform: rotate(360deg); } }",
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-carregando { font-size: 11px; color: var(--vm-fraco, #999); }",
 			"html.pdp-vm .pdp-vm-blocos span.pdp-aud-espera { font-size: 28px; font-weight: 700; line-height: 1.1; color: var(--vm-fraco, #999); }",
 			"html.pdp-vm .pdp-vm-blocos span.contador.pdp-aud-num-vermelho { color: var(--vm-urgente, #d00000); }",
@@ -743,6 +787,12 @@
 			"#pdp-aud-janela td.pdp-aud-num { white-space: nowrap; }",
 			"#pdp-aud-janela td.pdp-aud-antiga { color: #d00000; font-weight: bold; }",
 			"#pdp-aud-janela .pdp-aud-selo { display: inline-block; padding: 0 6px; border-radius: 9px; background: #fde2e2; color: #b00000; font-size: 11px; font-weight: bold; white-space: nowrap; }",
+			"#pdp-aud-janela .pdp-aud-jtipos { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; border-bottom: 1px solid #eee; background: #fbfbf6; }",
+			"#pdp-aud-janela .pdp-aud-jtipo { padding: 1px 7px; border: 1px solid #e0dcc8; border-radius: 9px; background: #fff; font-size: 11px; color: #444; white-space: nowrap; }",
+			"#pdp-aud-janela .pdp-aud-jtipo b { color: #222; }",
+			"#pdp-aud-janela .pdp-aud-jtipo[data-tipo] { cursor: pointer; }",
+			"#pdp-aud-janela .pdp-aud-jtipo[data-tipo]:hover { border-color: #a08a50; background: #fff8e6; }",
+			"#pdp-aud-janela .pdp-aud-jbusca { display: block; box-sizing: border-box; width: calc(100% - 20px); margin: 6px 10px; padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; font: 12px Arial, Helvetica, sans-serif; }",
 			"#pdp-aud-janela .pdp-aud-jrodape { padding: 6px 10px; color: #666; font-size: 11px; border-top: 1px solid #eee; }",
 		].join("\n");
 		(document.head || document.documentElement).appendChild(estilo);
@@ -756,6 +806,7 @@
 		const corpo = tabela.tBodies[0] || tabela;
 		const tr = document.createElement("tr");
 		tr.setAttribute(item.attr, "");
+		if (item.largo) tr.classList.add("pdp-aud-linha-larga");
 		const tdRotulo = document.createElement("td");
 		tdRotulo.className = "label";
 		const modelo = document.querySelector("td.label[style]");
@@ -843,6 +894,8 @@
 			const quando = texto("span", "", "mais antiga: " + proxima.dataTexto.slice(0, 10));
 			quando.title = proxima.dataTexto + (proxima.tipo ? " — " + proxima.tipo : "");
 			partes.push(quando);
+			// Até quando a pauta já está ocupada.
+			partes.push(texto("span", "", distancia(proxima.data)));
 			let numero;
 			if (proxima.href) {
 				numero = texto("a", "pdp-aud-processo", proxima.numero);
@@ -855,6 +908,13 @@
 		const detalhe = detalheCom(partes);
 		if (detalhe) detalhe.classList.add("pdp-aud-futuras");
 		return detalhe;
+	}
+
+	// Abaixo dos próximos 7 dias: quantas são de réu preso.
+	function detalheDaSemana(resultado) {
+		const presos = resultado.linhas.filter((l) => l.reuPreso).length;
+		if (!presos) return null;
+		return detalheCom([texto("span", "pdp-aud-preso", plural(presos, "com réu preso", "com réu preso"))]);
 	}
 
 	// ---- Janelinha com a lista (ao pousar o mouse no número) ------------------
@@ -898,6 +958,33 @@
 
 	// Mostra as 10 primeiras linhas; ao rolar até perto do fim, acrescenta as
 	// seguintes, de 20 em 20, até a última.
+	// "Audiência de Instrução e Julgamento" → "Instrução e Julgamento".
+	function tipoCurto(tipo) {
+		return normalizar(tipo).replace(/^audi[eê]ncia\s+(de\s+|do\s+|da\s+)?/i, "") || "Sem tipo";
+	}
+
+	// Resumo por tipo, do mais comum ao menos comum (topo da janelinha).
+	function resumoPorTipo(linhas) {
+		const contagem = new Map();
+		linhas.forEach((l) => {
+			const t = tipoCurto(l.tipo);
+			contagem.set(t, (contagem.get(t) || 0) + 1);
+		});
+		if (contagem.size < 2) return null;
+		const caixa = texto("div", "pdp-aud-jtipos");
+		Array.from(contagem.entries()).sort((a, b) => b[1] - a[1]).forEach(([t, n]) => {
+			const etiqueta = caixa.appendChild(texto("span", "pdp-aud-jtipo"));
+			etiqueta.dataset.tipo = t;
+			etiqueta.appendChild(texto("b", "", String(n)));
+			etiqueta.appendChild(document.createTextNode(" " + t));
+		});
+		return caixa;
+	}
+
+	// Mostra as 10 primeiras linhas; ao rolar até perto do fim, acrescenta as
+	// seguintes, de 20 em 20, até a última. Com mais de 10, há um campo para
+	// filtrar pelo número do processo ou pelo tipo (a lista recomeça do
+	// início a cada letra).
 	function abrirJanela(link, item, resultado) {
 		fecharJanela();
 		if (!resultado.linhas.length) return;
@@ -905,6 +992,17 @@
 		j.id = "pdp-aud-janela";
 		j.setAttribute("role", "dialog");
 		j.appendChild(texto("div", "pdp-aud-jtitulo", item.titulo + " (" + resultado.total + ")"));
+		const todas = resultado.linhas.slice().sort((a, b) => (a.data && b.data ? a.data - b.data : 0));
+		const tipos = resumoPorTipo(todas);
+		if (tipos) j.appendChild(tipos);
+		let busca = null;
+		if (todas.length > LINHAS_INICIAIS) {
+			busca = texto("input", "pdp-aud-jbusca");
+			busca.type = "search";
+			busca.placeholder = "Filtrar por número do processo ou tipo";
+			busca.setAttribute("aria-label", "Filtrar a lista");
+			j.appendChild(busca);
+		}
 		const corpo = texto("div", "pdp-aud-jcorpo");
 		const tabela = texto("table");
 		const cab = texto("tr");
@@ -912,14 +1010,15 @@
 		titulos.forEach((t) => cab.appendChild(texto("th", "", t)));
 		tabela.appendChild(texto("thead")).appendChild(cab);
 		const tbody = tabela.appendChild(texto("tbody"));
-		const linhas = resultado.linhas.slice().sort((a, b) => (a.data && b.data ? a.data - b.data : 0));
 		const rodape = texto("div", "pdp-aud-jrodape");
+		let linhas = todas;
 		let mostradas = 0;
 		const atualizarRodape = () => {
 			const partes = [];
+			if (linhas !== todas) partes.push(plural(linhas.length, "encontrada", "encontradas") + " de " + todas.length + ".");
 			if (linhas.length > LINHAS_INICIAIS) partes.push(linhas.length + " na lista: role para ver as demais.");
 			else if (resultado.lendo) partes.push("Lendo as demais páginas do Projudi…");
-			else if (resultado.total > linhas.length) partes.push("Mostrando " + linhas.length + " de " + resultado.total + ".");
+			else if (resultado.total > todas.length) partes.push("Mostrando " + todas.length + " de " + resultado.total + ".");
 			partes.push("Clique no número para abrir a tela do Projudi.");
 			rodape.textContent = partes.join(" ");
 		};
@@ -932,13 +1031,51 @@
 		corpo.addEventListener("scroll", () => {
 			if (mostradas < linhas.length && corpo.scrollTop + corpo.clientHeight >= corpo.scrollHeight - 40) acrescentar(LINHAS_POR_VEZ);
 		});
+		// Clique numa etiqueta de tipo: filtra a lista por ele (de novo: limpa).
+		if (busca && tipos) {
+			tipos.addEventListener("click", (ev) => {
+				const etiqueta = ev.target.closest(".pdp-aud-jtipo");
+				if (!etiqueta) return;
+				busca.value = busca.value === etiqueta.dataset.tipo ? "" : etiqueta.dataset.tipo;
+				busca.dispatchEvent(new Event("input"));
+				busca.focus();
+			});
+		}
+		if (busca) {
+			busca.addEventListener("input", () => {
+				const q = semAcento(busca.value).replace(/[.\-\s]/g, "");
+				linhas = q ? todas.filter((l) => (semAcento(l.numero) + semAcento(l.tipo)).replace(/[.\-\s]/g, "").includes(q)) : todas;
+				tbody.replaceChildren();
+				mostradas = 0;
+				corpo.scrollTop = 0;
+				acrescentar(LINHAS_INICIAIS + LINHAS_POR_VEZ);
+			});
+		}
 		corpo.appendChild(tabela);
 		j.appendChild(corpo);
 		j.appendChild(rodape);
 		j.addEventListener("mouseenter", () => clearTimeout(fecharTimer));
-		j.addEventListener("mouseleave", agendarFechar);
+		// Com o filtro em uso, a janelinha não fecha ao tirar o mouse; fecha
+		// ao clicar fora dela ou com Esc.
+		j.addEventListener("mouseleave", () => {
+			if (busca && document.activeElement === busca) return;
+			agendarFechar();
+		});
 		document.body.appendChild(j);
 		janela = j;
+		if (busca) {
+			const foraDela = (ev) => {
+				if (!janela || janela !== j) return document.removeEventListener("mousedown", foraDela, true);
+				if (!j.contains(ev.target)) {
+					document.removeEventListener("mousedown", foraDela, true);
+					fecharJanela();
+				}
+			};
+			document.addEventListener("mousedown", foraDela, true);
+			busca.addEventListener("keydown", (ev) => {
+				if (ev.key === "Escape") fecharJanela();
+			});
+		}
 		// A janelinha fica com a altura das 10 primeiras linhas; já põe mais
 		// uma leva abaixo delas, para a barra de rolagem aparecer.
 		const decima = tbody.rows[LINHAS_INICIAIS - 1];
@@ -1009,6 +1146,7 @@
 		const filhos = [link];
 		let detalhe = null;
 		if (item.pendentes) detalhe = detalheDasPendentes(resultado);
+		else if (item.id === "semana" && !resultado.lendo) detalhe = detalheDaSemana(resultado);
 		else if (item.fonte === "pauta" && !resultado.lendo) detalhe = detalheDasFuturas(resultado);
 		if (detalhe) filhos.push(detalhe);
 		// Só enquanto o número ainda não existe (pedido do usuário): com o
@@ -1038,7 +1176,7 @@
 		// Faltam páginas (ainda chegando ou que não vieram): as futuras pela
 		// conta acima; réu preso, só no fim (ou nas linhas lidas).
 		let total = null;
-		if (!item.preso && totais.pendentes != null && totais.hoje != null) total = Math.max(0, resultado.total - totais.pendentes - totais.hoje);
+		if (item.estimativa && totais.pendentes != null && totais.hoje != null) total = Math.max(0, resultado.total - totais.pendentes - totais.hoje);
 		else if (!resultado.lendo) total = linhas.length;
 		if (total != null) filtrado.total = total;
 		return { resultado: filtrado, envio, total, provisorio: !!resultado.lendo };
@@ -1053,6 +1191,38 @@
 	// Só vale a contagem mais recente (rodada): uma mais antiga que termine
 	// depois não sobrescreve os números.
 	let rodada = 0;
+	let contando = false;
+
+	// Botão ↻ no título do quadro (o original e o cartão do visual novo):
+	// conta tudo de novo sem recarregar a página. Fica apagado, girando,
+	// enquanto uma contagem está em andamento.
+	function garantirBotoes() {
+		const titulos = [document.querySelector("h4[data-pdp-audiencias-quadro]"), document.querySelector(".pdp-vm-audiencias h4.pdp-vm-cartao-titulo")];
+		titulos.forEach((h4) => {
+			if (!h4) return;
+			let botao = h4.querySelector("button.pdp-aud-recontar");
+			if (!botao) {
+				botao = document.createElement("button");
+				botao.type = "button";
+				botao.className = "pdp-aud-recontar";
+				botao.textContent = "↻";
+				botao.addEventListener("click", (ev) => {
+					ev.preventDefault();
+					ev.stopPropagation();
+					if (!contando) atualizar();
+				});
+				h4.appendChild(botao);
+			}
+			botao.disabled = contando;
+			botao.classList.toggle("pdp-aud-girando", contando);
+			const dica = contando ? "Contando as audiências…" : "Contar as audiências de novo";
+			if (botao.title !== dica) {
+				botao.title = dica;
+				botao.setAttribute("aria-label", dica);
+			}
+		});
+	}
+
 	async function atualizar() {
 		if (!naAnaliseDeJuntadas()) return;
 		const tabela = acharTabelaAudiencias(acharTabelaParaRealizar());
@@ -1063,6 +1233,22 @@
 		instalarEstilo();
 		fecharJanela();
 		const minha = ++rodada;
+		contando = true;
+		garantirBotoes();
+		// O cartão do visual novo é montado logo depois (visualMesa.js).
+		requestAnimationFrame(garantirBotoes);
+		setTimeout(garantirBotoes, 600);
+		try {
+			await contar(tabela, minha);
+		} finally {
+			if (minha === rodada) {
+				contando = false;
+				garantirBotoes();
+			}
+		}
+	}
+
+	async function contar(tabela, minha) {
 		const celulas = {};
 		ITENS.forEach((item) => {
 			celulas[item.id] = celulaDoTotal(tabela, item);
@@ -1102,11 +1288,11 @@
 				if (minha !== rodada) return;
 				pauta.forEach((item) => mostrarTotal(celulas[item.id], item, estadoDaPauta(item, resultado, envio, totais)));
 			};
-			const resultado = await pesquisarPauta(mostrar);
+			const resultado = await pesquisarPauta(mostrar, () => minha !== rodada);
 			if (minha !== rodada) return;
 			if (resultado.endereco) envio.url = resultado.endereco;
 			console.log(TAG, "futuras: total da busca", resultado.total, "| linhas lidas", resultado.linhas.length,
-				"| futuras", resultado.linhas.filter(pauta[0].filtro).length, "| com réu preso", resultado.linhas.filter(pauta[1].filtro).length);
+				"| " + pauta.map((item) => item.id + " " + resultado.linhas.filter(item.filtro).length).join(" | "));
 			mostrar(resultado);
 		} catch (erro) {
 			if (minha !== rodada) return;
