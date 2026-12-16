@@ -45,8 +45,11 @@
 //      ("nas N primeiras");
 //   4. para as futuras, abre a Busca de Audiências pelo link "Buscar Pauta"
 //      do menu Audiências (ou, se não achar, pela Listagem, se ela tiver a
-//      opção "Não Movimentadas"), escolhe "Todas" no Tipo da Audiência e
-//      "Não Movimentadas" na Situação e pesquisa. Assim que a primeira
+//      opção "Não Movimentadas") num quadro oculto da Mesa, com os scripts
+//      do Projudi funcionando, escolhe "Todas" no Tipo da Audiência, clica
+//      em "Não Movimentadas" e em "Pesquisar" (montar o envio à mão, como
+//      nas pendentes, não funciona nessa tela: o Projudi devolve o
+//      formulário sem pesquisar). Assim que a primeira
 //      página chega, "Futuras" já mostra o total da busca menos as
 //      pendentes e as de hoje; as demais páginas (são muitas: 20 por
 //      página) são lidas em segundo plano e, ao final, o número é refeito
@@ -69,7 +72,25 @@
 	if (window.__pdpAudienciasPendentes) return;
 	window.__pdpAudienciasPendentes = true;
 
-	if (!/^\/projudi\/usuario\/mesaAnalista\.do$/.test(location.pathname)) return;
+	// Clique no número das futuras: a Mesa abre a Busca de Audiências (link
+	// Buscar Pauta) com "#pdp-aud-nao-movimentadas" no endereço; aqui, já na
+	// tela, a pesquisa é feita como a pessoa faria (Tipo: Todas, Situação:
+	// Não Movimentadas, Pesquisar).
+	if (/^\/projudi\/audiencia\/busca\.do$/.test(location.pathname) && location.hash === "#pdp-aud-nao-movimentadas") {
+		const pesquisarAqui = () => {
+			try {
+				history.replaceState(history.state, "", location.href.replace(/#.*$/, ""));
+			} catch (e) { /* segue */ }
+			const form = document.getElementById("audienciaForm") || document.querySelector("form[name='audienciaForm']");
+			const radio = form && form.querySelector("[name='idSituacaoAudiencia'][value='2']");
+			if (!radio) return;
+			window.__pdpAudPreencherPauta(form);
+			const botao = form.querySelector("#pesquisar, input[type='submit'][value='Pesquisar']");
+			if (botao) botao.click();
+			else HTMLFormElement.prototype.submit.call(form);
+		};
+		window.__pdpAudPendentePauta = pesquisarAqui;
+	} else if (!/^\/projudi\/usuario\/mesaAnalista\.do$/.test(location.pathname)) return;
 
 	const TAG = "[Projudi Audiências Pendentes]";
 	const RAIZ = location.origin + "/projudi/";
@@ -322,32 +343,162 @@
 			console.log(TAG, "Buscar Pauta: opção \"Todas\" não encontrada no Tipo da Audiência; mantido como veio");
 			return;
 		}
-		Array.from(lista.options).forEach((o) => { o.selected = o === todas; });
+		if (lista.value !== todas.value) {
+			lista.value = todas.value;
+			lista.dispatchEvent(new Event("change", { bubbles: true }));
+		}
 	}
 
-	// Formulário da Busca de Audiências (menu Buscar Pauta), com a opção
-	// "Não Movimentadas" (idSituacaoAudiencia = 2).
-	async function lerFormularioPauta() {
-		const candidatos = linksDoMenu(/^Buscar Pauta$/i).concat([LISTAGEM]);
-		for (const href of candidatos) {
-			try {
-				const doc = await baixar(href);
-				const form = formularioDe(doc);
-				if (form && form.querySelector("[name='idSituacaoAudiencia'][value='2']")) {
-					escolherTodasNoTipo(form);
-					return Object.assign({ acao: new URL(form.getAttribute("action") || LISTAGEM, href).href }, camposBase(form, ["idSituacaoAudiencia", "pageNumber"]));
-				}
-				console.log(TAG, href + " não trouxe a Busca de Audiências com \"Não Movimentadas\"");
-			} catch (erro) {
-				console.log(TAG, href + " falhou (" + erro.message + ")");
+	// Na tela real (com os scripts do Projudi): Tipo = Todas e Situação =
+	// Não Movimentadas, clicando na bolinha como a pessoa faria.
+	function preencherPauta(form) {
+		escolherTodasNoTipo(form);
+		const radio = form.querySelector("[name='idSituacaoAudiencia'][value='2']");
+		if (radio && !radio.checked) radio.click();
+		if (radio) radio.checked = true;
+	}
+	window.__pdpAudPreencherPauta = preencherPauta;
+
+	// Abre uma página no quadro oculto e espera ela carregar.
+	function carregarNoQuadro(quadro, acao) {
+		return new Promise((resolve, reject) => {
+			const limite = setTimeout(() => {
+				quadro.removeEventListener("load", pronto);
+				reject(new Error("o Projudi não respondeu a tempo"));
+			}, 60000);
+			function pronto() {
+				clearTimeout(limite);
+				quadro.removeEventListener("load", pronto);
+				let doc = null;
+				try {
+					doc = quadro.contentDocument;
+				} catch (e) { /* outro endereço */ }
+				if (doc) resolve(doc);
+				else reject(new Error("página de outro endereço"));
 			}
+			quadro.addEventListener("load", pronto);
+			try {
+				acao();
+			} catch (erro) {
+				clearTimeout(limite);
+				quadro.removeEventListener("load", pronto);
+				reject(erro);
+			}
+		});
+	}
+
+	// Texto de aviso que o Projudi mostra quando não pesquisa (para o console).
+	function avisoDaPagina(doc) {
+		const aviso = doc.querySelector(".errorMessage, .error, .erro, #errorMessages, .alert, .mensagemErro, font[color='red']");
+		return aviso ? normalizar(aviso.textContent).slice(0, 200) : "";
+	}
+
+	// Futuras: a Busca de Audiências (menu Buscar Pauta) é aberta num quadro
+	// oculto da própria Mesa, com os scripts do Projudi funcionando: a
+	// extensão escolhe "Todas" no Tipo da Audiência, clica em "Não
+	// Movimentadas" e em "Pesquisar", como a pessoa faria (montar o envio à
+	// mão não basta nessa tela: o Projudi devolve o formulário sem
+	// pesquisar). As páginas seguintes são pedidas no mesmo quadro, pela
+	// "Próxima Página" do próprio Projudi. aoAvancar(resultado parcial) é
+	// chamado a cada página lida.
+	async function pesquisarPauta(aoAvancar) {
+		const candidatos = linksDoMenu(/^Buscar Pauta$/i).concat([LISTAGEM]);
+		const quadro = document.createElement("iframe");
+		quadro.setAttribute("data-pdp-aud-pauta", "");
+		quadro.setAttribute("aria-hidden", "true");
+		quadro.tabIndex = -1;
+		quadro.style.cssText = "position:fixed;left:-10000px;top:0;width:1000px;height:700px;border:0;visibility:hidden;pointer-events:none";
+		document.body.appendChild(quadro);
+		try {
+			let doc = null;
+			let endereco = "";
+			for (const href of candidatos) {
+				try {
+					const tela = await carregarNoQuadro(quadro, () => { quadro.src = href; });
+					const form = formularioDe(tela);
+					if (form && form.querySelector("[name='idSituacaoAudiencia'][value='2']")) {
+						preencherPauta(form);
+						const botao = form.querySelector("#pesquisar, input[type='submit'][value='Pesquisar']");
+						doc = await carregarNoQuadro(quadro, () => {
+							if (botao) botao.click();
+							else HTMLFormElement.prototype.submit.call(form);
+						});
+						endereco = href;
+						break;
+					}
+					console.log(TAG, href + " não trouxe a Busca de Audiências com \"Não Movimentadas\"");
+				} catch (erro) {
+					console.log(TAG, href + " falhou (" + erro.message + ")");
+				}
+			}
+			if (!doc) throw new Error("Busca de Audiências (Buscar Pauta) não encontrada");
+			const semResultado = !doc.querySelector("table.resultTable") && !doc.querySelector("#navigator .navLeft, div.navLeft");
+			const radio = doc.querySelector("[name='idSituacaoAudiencia'][value='2']");
+			if (semResultado && radio) {
+				const aviso = avisoDaPagina(doc);
+				throw new Error("o Projudi voltou à tela de busca sem pesquisar" + (aviso ? " (" + aviso + ")" : ""));
+			}
+			const total = lerTotal(doc);
+			const linhas = lerLinhas(doc, doc.baseURI);
+			const vistas = new Set(linhas.map(chave));
+			let inicio = inicioDaPagina(doc) || 1;
+			for (let n = 1; n < MAX_PAGINAS_PAUTA && linhas.length < total; n++) {
+				const link = doc.querySelector("#navigator a.arrowNextOn");
+				if (!link) break;
+				aoAvancar({ total, linhas: linhas.slice(), completo: false, lendo: true });
+				let proxima;
+				try {
+					proxima = await carregarNoQuadro(quadro, () => irParaProxima(doc, link));
+				} catch (erro) {
+					console.log(TAG, "futuras: a página seguinte falhou (" + erro.message + ")");
+					break;
+				}
+				const inicioNovo = inicioDaPagina(proxima);
+				if (!inicioNovo || inicioNovo <= inicio) {
+					console.log(TAG, "futuras: a página seguinte não avançou; usando as " + linhas.length + " linhas já lidas");
+					break;
+				}
+				inicio = inicioNovo;
+				doc = proxima;
+				lerLinhas(proxima, proxima.baseURI).forEach((l) => {
+					if (vistas.has(chave(l))) return;
+					vistas.add(chave(l));
+					linhas.push(l);
+				});
+			}
+			return { total, linhas, completo: linhas.length >= total, endereco };
+		} finally {
+			quadro.remove();
 		}
-		throw new Error("Busca de Audiências (Buscar Pauta) não encontrada");
+	}
+
+	// "Próxima Página" no quadro: repete as atribuições do link
+	// ("document.forms['audienciaForm']['pageNumber'].value='2'") no
+	// formulário da página e o envia; sem elas, clica no link.
+	function irParaProxima(doc, link) {
+		const trecho = (link.getAttribute("href") || "") + "\n" + (link.getAttribute("onclick") || "");
+		const form = formularioDe(doc);
+		let achou = false;
+		let m;
+		const atribuicao = /document\.forms\[['"][^'"]+['"]\]\[['"]([^'"]+)['"]\]\.value\s*=\s*['"]([^'"]*)['"]/g;
+		while (form && (m = atribuicao.exec(trecho))) {
+			let campo = form.elements.namedItem(m[1]);
+			if (campo && campo.length && !campo.tagName) campo = campo[0];
+			if (!campo) {
+				campo = doc.createElement("input");
+				campo.type = "hidden";
+				campo.name = m[1];
+				form.appendChild(campo);
+			}
+			campo.value = m[2];
+			achou = true;
+		}
+		if (achou) HTMLFormElement.prototype.submit.call(form);
+		else link.click();
 	}
 
 	function envioDe(base, item) {
-		const extra = item.fonte === "pauta" ? [["idSituacaoAudiencia", item.situacao]] : [["idSituacaoAudiencia", item.situacao], ["dataBusca", ""]];
-		const campos = base.campos.concat(extra);
+		const campos = base.campos.concat([["idSituacaoAudiencia", item.situacao], ["dataBusca", ""]]);
 		if (base.temPagina) campos.push(["pageNumber", "1"]);
 		return { acao: base.acao, campos };
 	}
@@ -783,7 +934,12 @@
 				const nome = ev.ctrlKey || ev.metaKey || ev.shiftKey ? "pdpAudiencias" + Date.now() : "";
 				// Janela aberta já no clique (senão o navegador a bloqueia).
 				if (nome) window.open("about:blank", nome);
-				abrir(link.__pdpEstado.envio, nome);
+				const envio = link.__pdpEstado.envio;
+				if (envio.url) {
+					const destino = envio.url.replace(/#.*$/, "") + "#pdp-aud-nao-movimentadas";
+					if (nome) window.open(destino, nome);
+					else location.href = destino;
+				} else abrir(envio, nome);
 			});
 			let abrirTimer = null;
 			link.addEventListener("mouseenter", () => {
@@ -895,15 +1051,14 @@
 		if (minha !== rodada) return;
 		// Futuras: a Buscar Pauta, lida até a última página em segundo plano.
 		try {
-			const basePauta = await lerFormularioPauta();
-			if (minha !== rodada) return;
-			const envio = envioDe(basePauta, pauta[0]);
+			const envio = { url: linksDoMenu(/^Buscar Pauta$/i)[0] || "" };
 			const mostrar = (resultado) => {
 				if (minha !== rodada) return;
 				pauta.forEach((item) => mostrarTotal(celulas[item.id], item, estadoDaPauta(item, resultado, envio, totais)));
 			};
-			const resultado = await pesquisar(envio, pauta[0], MAX_PAGINAS_PAUTA, mostrar);
+			const resultado = await pesquisarPauta(mostrar);
 			if (minha !== rodada) return;
+			if (resultado.endereco) envio.url = resultado.endereco;
 			console.log(TAG, "futuras: total da busca", resultado.total, "| linhas lidas", resultado.linhas.length,
 				"| futuras", resultado.linhas.filter(pauta[0].filtro).length, "| com réu preso", resultado.linhas.filter(pauta[1].filtro).length);
 			mostrar(resultado);
@@ -929,6 +1084,10 @@
 	}
 
 	function iniciar() {
+		if (window.__pdpAudPendentePauta) {
+			window.__pdpAudPendentePauta();
+			return;
+		}
 		atualizar();
 		if (document.body) vigiarConteudo();
 		window.addEventListener("pageshow", (ev) => {
