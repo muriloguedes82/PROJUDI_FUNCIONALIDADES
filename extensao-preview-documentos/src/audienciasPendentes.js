@@ -795,6 +795,8 @@
 			"#pdp-aud-janela .pdp-aud-jtipo b { color: #222; }",
 			"#pdp-aud-janela .pdp-aud-jtipo[data-tipo] { cursor: pointer; }",
 			"#pdp-aud-janela .pdp-aud-jtipo[data-tipo]:hover { border-color: #a08a50; background: #fff8e6; }",
+			"#pdp-aud-janela .pdp-aud-jtipo.pdp-aud-jtipo-on, #pdp-aud-janela .pdp-aud-jtipo.pdp-aud-jtipo-on:hover { border-color: #9a5b06; background: #9a5b06; color: #fff; }",
+			"#pdp-aud-janela .pdp-aud-jtipo.pdp-aud-jtipo-on b { color: #fff; }",
 			"#pdp-aud-janela .pdp-aud-jbusca { display: block; box-sizing: border-box; width: calc(100% - 20px); margin: 6px 10px; padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; font: 12px Arial, Helvetica, sans-serif; }",
 			"#pdp-aud-janela .pdp-aud-jrodape { padding: 6px 10px; color: #666; font-size: 11px; border-top: 1px solid #eee; }",
 		].join("\n");
@@ -1122,6 +1124,8 @@
 		Array.from(contagem.entries()).sort((a, b) => b[1] - a[1]).forEach(([t, n]) => {
 			const etiqueta = caixa.appendChild(texto("span", "pdp-aud-jtipo"));
 			etiqueta.dataset.tipo = t;
+			etiqueta.setAttribute("role", "button");
+			etiqueta.setAttribute("aria-pressed", "false");
 			etiqueta.appendChild(texto("b", "", String(n)));
 			etiqueta.appendChild(document.createTextNode(" " + t));
 		});
@@ -1144,7 +1148,13 @@
 		const todas = resultado.linhas.slice().sort((a, b) => (a.data && b.data ? a.data - b.data : 0));
 		// Baixar: a lista toda ou, com o filtro em uso, só as encontradas.
 		const botoes = titulo.appendChild(texto("span", "pdp-aud-jbaixar"));
-		const tituloDoArquivo = () => item.titulo + (busca && busca.value.trim() ? " — filtro: " + busca.value.trim() : "");
+		let filtroEmUso = () => false;
+		const tituloDoArquivo = () => {
+			const partes = [];
+			if (tiposEscolhidos.size) partes.push("tipo: " + Array.from(tiposEscolhidos).join(", "));
+			if (busca && busca.value.trim()) partes.push("filtro: " + busca.value.trim());
+			return item.titulo + (partes.length ? " — " + partes.join(" · ") : "");
+		};
 		[["Excel", "Baixar a lista em planilha do Excel (.xlsx)", () => baixarExcel(item, linhas, tituloDoArquivo())],
 			["PDF", "Abrir a lista para salvar em PDF", () => baixarPdf(item, linhas, tituloDoArquivo())]].forEach(([nome, dica, acao]) => {
 			const b = botoes.appendChild(texto("button", "pdp-aud-jbotao", "⬇ " + nome));
@@ -1193,51 +1203,59 @@
 		corpo.addEventListener("scroll", () => {
 			if (mostradas < linhas.length && corpo.scrollTop + corpo.clientHeight >= corpo.scrollHeight - 40) acrescentar(LINHAS_POR_VEZ);
 		});
-		// Clique numa etiqueta de tipo: filtra a lista por ele (de novo: limpa).
-		if (busca && tipos) {
+		// Filtros: etiquetas de tipo (uma ou várias; o tipo EXATO: "Instrução"
+		// não traz "Instrução e Julgamento") e o texto digitado (número do
+		// processo ou parte do tipo). Valem juntos. Clicar de novo numa
+		// etiqueta a desmarca.
+		const tiposEscolhidos = new Set();
+		const aplicarFiltro = () => {
+			const q = busca ? semAcento(busca.value).replace(/[.\-\s]/g, "") : "";
+			linhas = !q && !tiposEscolhidos.size ? todas : todas.filter((l) =>
+				(!tiposEscolhidos.size || tiposEscolhidos.has(tipoCurto(l.tipo))) &&
+				(!q || (semAcento(l.numero) + semAcento(l.tipo)).replace(/[.\-\s]/g, "").includes(q)));
+			tbody.replaceChildren();
+			mostradas = 0;
+			corpo.scrollTop = 0;
+			acrescentar(LINHAS_INICIAIS + LINHAS_POR_VEZ);
+		};
+		filtroEmUso = () => tiposEscolhidos.size > 0 || (!!busca && (!!busca.value.trim() || document.activeElement === busca));
+		if (tipos) {
 			tipos.addEventListener("click", (ev) => {
 				const etiqueta = ev.target.closest(".pdp-aud-jtipo");
 				if (!etiqueta) return;
-				busca.value = busca.value === etiqueta.dataset.tipo ? "" : etiqueta.dataset.tipo;
-				busca.dispatchEvent(new Event("input"));
-				busca.focus();
+				const tipo = etiqueta.dataset.tipo;
+				if (tiposEscolhidos.has(tipo)) tiposEscolhidos.delete(tipo);
+				else tiposEscolhidos.add(tipo);
+				const marcada = tiposEscolhidos.has(tipo);
+				etiqueta.classList.toggle("pdp-aud-jtipo-on", marcada);
+				etiqueta.setAttribute("aria-pressed", String(marcada));
+				aplicarFiltro();
 			});
 		}
-		if (busca) {
-			busca.addEventListener("input", () => {
-				const q = semAcento(busca.value).replace(/[.\-\s]/g, "");
-				linhas = q ? todas.filter((l) => (semAcento(l.numero) + semAcento(l.tipo)).replace(/[.\-\s]/g, "").includes(q)) : todas;
-				tbody.replaceChildren();
-				mostradas = 0;
-				corpo.scrollTop = 0;
-				acrescentar(LINHAS_INICIAIS + LINHAS_POR_VEZ);
-			});
-		}
+		if (busca) busca.addEventListener("input", aplicarFiltro);
 		corpo.appendChild(tabela);
 		j.appendChild(corpo);
 		j.appendChild(rodape);
 		j.addEventListener("mouseenter", () => clearTimeout(fecharTimer));
-		// Com o filtro em uso, a janelinha não fecha ao tirar o mouse; fecha
+		// Com um filtro em uso, a janelinha não fecha ao tirar o mouse; fecha
 		// ao clicar fora dela ou com Esc.
 		j.addEventListener("mouseleave", () => {
-			if (busca && document.activeElement === busca) return;
+			if (filtroEmUso()) return;
 			agendarFechar();
 		});
 		document.body.appendChild(j);
 		janela = j;
-		if (busca) {
-			const foraDela = (ev) => {
-				if (!janela || janela !== j) return document.removeEventListener("mousedown", foraDela, true);
-				if (!j.contains(ev.target)) {
-					document.removeEventListener("mousedown", foraDela, true);
-					fecharJanela();
-				}
-			};
-			document.addEventListener("mousedown", foraDela, true);
-			busca.addEventListener("keydown", (ev) => {
-				if (ev.key === "Escape") fecharJanela();
-			});
-		}
+		const foraDela = (ev) => {
+			if (!janela || janela !== j) return document.removeEventListener("mousedown", foraDela, true);
+			if (!j.contains(ev.target) && filtroEmUso()) {
+				document.removeEventListener("mousedown", foraDela, true);
+				fecharJanela();
+			}
+		};
+		document.addEventListener("mousedown", foraDela, true);
+		j.addEventListener("keydown", (ev) => {
+			if (ev.key === "Escape") fecharJanela();
+		});
 		// A janelinha fica com a altura das 10 primeiras linhas; já põe mais
 		// uma leva abaixo delas, para a barra de rolagem aparecer.
 		const decima = tbody.rows[LINHAS_INICIAIS - 1];

@@ -3454,12 +3454,16 @@ dentro do próprio **Para Realizar**; agora ficam neste quadro.
 
    No alto da janelinha há um **resumo por tipo** (por exemplo, **367
    Instrução e Julgamento · 152 Preliminar · 10 Depoimento Especial**).
-   Quando a lista tem mais de 10 audiências, há também o campo **Filtrar
-   por número do processo ou tipo**: digite parte do número ou do tipo e a
-   lista mostra só as que combinam. Clicar numa etiqueta do resumo filtra
-   por aquele tipo (clicar de novo limpa). Enquanto você usa o filtro, a
-   janelinha não fecha ao tirar o mouse: para fechá-la, clique fora dela
-   ou aperte **Esc**.
+   Clique numa etiqueta do resumo para ver só as audiências **daquele
+   tipo exato** (por exemplo, **Instrução** não traz as de **Instrução e
+   Julgamento**). Dá para marcar **mais de uma** etiqueta: as marcadas
+   ficam em destaque e a lista mostra os tipos escolhidos. Para desmarcar,
+   clique de novo na etiqueta. Quando a lista tem mais de 10 audiências, há
+   também o campo **Filtrar por número do processo ou tipo**: digite parte
+   do número ou do tipo e a lista mostra só as que combinam (vale junto com
+   as etiquetas marcadas). Enquanto houver um filtro em uso, a janelinha
+   não fecha ao tirar o mouse: para fechá-la, clique fora dela ou aperte
+   **Esc**.
 
    Para guardar ou imprimir a lista, use os botões no alto da janelinha
    (vão todas as audiências da lista ou, com o filtro em uso, só as
@@ -3643,7 +3647,7 @@ está em [COMO-ATUALIZAR.md](COMO-ATUALIZAR.md)).
 
 | Versão | Data | Alterações no manual |
 |---|---|---|
-| 36 | 16/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo, campo para filtrar por número ou tipo e botões **⬇ Excel** (planilha .xlsx) e **⬇ PDF** (página para salvar em PDF); o número "Futuras" passa a se chamar **Futuras (todas)** e os nomes dos números ficam em negrito; no visual novo, linhas finas separam os três grupos do quadro; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
+| 36 | 16/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo (etiquetas que filtram pelo tipo exato, uma ou várias de uma vez), campo para filtrar por número ou tipo e botões **⬇ Excel** (planilha .xlsx) e **⬇ PDF** (página para salvar em PDF); o número "Futuras" passa a se chamar **Futuras (todas)** e os nomes dos números ficam em negrito; no visual novo, linhas finas separam os três grupos do quadro; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
 | 35 | 23/11/2026 | Sem alteração de texto; corrigido um erro em que a extensão podia repetir, sem o usuário perceber, o envio de uma comunicação feita pela aba **Vínculos** (botão **Enviar Comunicacao**), gerando a mesma comunicação várias vezes no processo de destino, como já tinha acontecido com o arquivamento. Depois do envio, o Projudi mostra a tela do processo no endereço da própria ação; os quadros de **Monitoração eletrônica** e de **Suspensão** do cabeçalho podiam, ao procurar seus dados, abrir em segundo plano esse mesmo endereço, o que enviava a comunicação de novo. Agora eles ignoram esses links, e a extensão inteira passou a recusar abrir em segundo plano o endereço de uma ação que acabou de ser feita. |
 | 34 | 17/11/2026 | Atalho **…** antes da primeira linha de cada evento válido (7.7): ao passar o mouse, clicar ou usar o teclado, mostra grupos de ações, preferências e combos. Clicar em uma opção seleciona o evento como referência e abre o painel junto dele. |
 | 33 | 13/11/2026 | Corrigido (seção 9.15): clicar no número das **Prescrições vencidas** abrindo em outra aba (Ctrl+clique ou botão do meio do mouse) mostrava a tela **Prescrições de processos ativos** sem as caixas marcadas, com um total diferente do quadro. Agora essa tela já vem com **Somente sem sentença anotada** e **Agrupar por processo** marcados e pesquisada, com o mesmo total do quadro. Passo 3 ajustado. Sem vídeo novo. |
