@@ -140,6 +140,8 @@ html[data-pdp-vm-cor="escuro"].pdp-vm .pdp-vm-audiencias[data-pdp-aud-tom="indig
 html.pdp-vm .pdp-vm-cartao.pdp-vm-audiencias { border-color: var(--vm-aud-borda); background: linear-gradient(var(--vm-aud-suave), var(--vm-cartao) 46px); }
 html.pdp-vm .pdp-vm-audiencias h4.pdp-vm-cartao-titulo { color: var(--vm-aud); }
 html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos table.pdp-vm-tabela > tbody { column-gap: 12px; }
+/* rótulos do quadro Audiências em negrito (pedido do usuário) */
+html.pdp-vm .pdp-vm-audiencias table.pdp-vm-tabela td.pdp-vm-rotulo, html.pdp-vm .pdp-vm-audiencias table.pdp-vm-tabela td.pdp-vm-rotulo label { font-weight: 700 !important; }
 html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos td.pdp-vm-valor > a { color: var(--vm-aud); }
 html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos span.contador { color: var(--vm-aud); }
 html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos span.contador.pdp-aud-num-vermelho { color: var(--vm-urgente); }

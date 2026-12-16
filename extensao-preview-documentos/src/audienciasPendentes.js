@@ -151,9 +151,9 @@
 			situacao: "2",
 			attr: "data-pdp-audiencias-futuras",
 			spanId: "pdpAudienciasFuturas",
-			rotulo: "Futuras:",
+			rotulo: "Futuras (todas):", // com e sem réu preso (pedido do usuário)
 			dica: "Audiências ainda não movimentadas marcadas de amanhã em diante (Buscar Pauta → Tipo: Todas, Situação: Não Movimentadas)",
-			titulo: "Audiências futuras",
+			titulo: "Audiências futuras (todas)",
 			nomeSituacao: "Buscar Pauta, Não Movimentadas",
 			colunas: "data",
 			estimativa: true,
@@ -778,7 +778,10 @@
 			"html.pdp-vm .pdp-vm-blocos .pdp-aud-detalhe > .pdp-aud-sep { display: none; }",
 			"#pdp-aud-janela { position: fixed; z-index: 2147483000; background: #fff; color: #222; border: 1px solid #b9bfa8; border-radius: 6px;",
 			"  box-shadow: 0 6px 22px rgba(0,0,0,.22); font: 12px Arial, Helvetica, sans-serif; max-width: 640px; min-width: 380px; }",
-			"#pdp-aud-janela .pdp-aud-jtitulo { padding: 7px 10px; font-weight: bold; background: #eef0e4; border-bottom: 1px solid #d6dac8; border-radius: 6px 6px 0 0; }",
+			"#pdp-aud-janela .pdp-aud-jtitulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 8px 5px 10px; font-weight: bold; background: #eef0e4; border-bottom: 1px solid #d6dac8; border-radius: 6px 6px 0 0; }",
+			"#pdp-aud-janela .pdp-aud-jbaixar { display: inline-flex; gap: 4px; flex: none; }",
+			"#pdp-aud-janela .pdp-aud-jbotao { padding: 2px 8px; border: 1px solid #b9bfa8; border-radius: 4px; background: #fff; font: bold 11px Arial, Helvetica, sans-serif; color: #3e4034; cursor: pointer; }",
+			"#pdp-aud-janela .pdp-aud-jbotao:hover { background: #fff8e6; border-color: #a08a50; }",
 			// Altura de 10 linhas; as demais, rolando a janelinha.
 			"#pdp-aud-janela .pdp-aud-jcorpo { max-height: 282px; overflow: auto; overscroll-behavior: contain; }",
 			"#pdp-aud-janela table { border-collapse: collapse; width: 100%; }",
@@ -813,6 +816,7 @@
 		tdRotulo.setAttribute("style", (modelo && modelo.getAttribute("style")) || "width:150px");
 		const label = document.createElement("label");
 		label.textContent = item.rotulo;
+		label.style.fontWeight = "bold"; // rótulos do quadro em negrito (pedido do usuário)
 		label.title = item.dica;
 		tdRotulo.appendChild(label);
 		const tdValor = document.createElement("td");
@@ -958,6 +962,149 @@
 
 	// Mostra as 10 primeiras linhas; ao rolar até perto do fim, acrescenta as
 	// seguintes, de 20 em 20, até a última.
+	// ---- Baixar a lista (Excel e PDF) -----------------------------------------
+
+	// Colunas exportadas: as mesmas da janelinha, com "Réu preso" em Sim/Não.
+	function tabelaParaExportar(item, linhas) {
+		const cab = ["Processo", "Data", item.colunas === "atraso" ? "Atraso (dias)" : null, "Tipo", "Réu preso"].filter(Boolean);
+		const corpo = linhas.map((l) => {
+			const dias = diasDeAtraso(l.data);
+			return [l.numero, l.data || l.dataTexto, item.colunas === "atraso" ? (dias == null ? "" : dias) : null, l.tipo, l.reuPreso ? "Sim" : "Não"].filter((v) => v !== null);
+		});
+		return { cab, corpo };
+	}
+
+	function nomeDoArquivo(item, extensao) {
+		const h = new Date();
+		const dois = (n) => String(n).padStart(2, "0");
+		const base = semAcento(item.titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+		return base + "-" + h.getFullYear() + "-" + dois(h.getMonth() + 1) + "-" + dois(h.getDate()) + "." + extensao;
+	}
+
+	function baixarArquivo(blob, nome) {
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = nome;
+		a.style.display = "none";
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 60000);
+	}
+
+	// CRC-32 (necessário dentro do arquivo .zip do .xlsx).
+	let tabelaCrc = null;
+	function crc32(bytes) {
+		if (!tabelaCrc) {
+			tabelaCrc = new Uint32Array(256);
+			for (let n = 0; n < 256; n++) {
+				let c = n;
+				for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+				tabelaCrc[n] = c >>> 0;
+			}
+		}
+		let c = 0xffffffff;
+		for (let i = 0; i < bytes.length; i++) c = tabelaCrc[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+		return (c ^ 0xffffffff) >>> 0;
+	}
+
+	// .zip sem compressão (é o que um .xlsx é por dentro).
+	function zipSimples(arquivos) {
+		const cod = new TextEncoder();
+		const partes = [];
+		const central = [];
+		let posicao = 0;
+		const u16 = (v) => [v & 0xff, (v >>> 8) & 0xff];
+		const u32 = (v) => [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff];
+		arquivos.forEach(([nome, conteudo]) => {
+			const nomeB = cod.encode(nome);
+			const dados = cod.encode(conteudo);
+			const crc = crc32(dados);
+			// versão 20, bit 11 (nomes em UTF-8), sem compressão, data 01/01/1980
+			const comum = [].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(dados.length), u32(dados.length), u16(nomeB.length), u16(0));
+			const local = new Uint8Array([].concat(u32(0x04034b50), comum));
+			partes.push(local, nomeB, dados);
+			central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), comum, u16(0), u16(0), u16(0), u32(0), u32(posicao))), nomeB);
+			posicao += local.length + nomeB.length + dados.length;
+		});
+		const tamCentral = central.reduce((s, b) => s + b.length, 0);
+		const fim = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(arquivos.length), u16(arquivos.length), u32(tamCentral), u32(posicao), u16(0)));
+		return new Blob(partes.concat(central, [fim]), { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+	}
+
+	function xmlTexto(v) {
+		return String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+	}
+
+	// Planilha .xlsx: título na 1ª linha, cabeçalho em negrito na 3ª, dados abaixo.
+	function baixarExcel(item, linhas, titulo) {
+		const { cab, corpo } = tabelaParaExportar(item, linhas);
+		const letra = (i) => String.fromCharCode(65 + i);
+		// Datas como data do Excel (número de dias desde 30/12/1899), para
+		// ordenar e filtrar pela coluna; estilo 2 = dd/mm/aaaa hh:mm.
+		const serial = (d) => (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()) - Date.UTC(1899, 11, 30)) / DIA_MS;
+		const celula = (ref, v, estilo) => v instanceof Date
+			? '<c r="' + ref + '" s="2"><v>' + serial(v) + "</v></c>"
+			: typeof v === "number"
+			? '<c r="' + ref + '"' + (estilo ? ' s="' + estilo + '"' : "") + "><v>" + v + "</v></c>"
+			: '<c r="' + ref + '" t="inlineStr"' + (estilo ? ' s="' + estilo + '"' : "") + "><is><t>" + xmlTexto(v) + "</t></is></c>";
+		const linhasXml = ['<row r="1">' + celula("A1", titulo, 1) + "</row>",
+			'<row r="3">' + cab.map((c, i) => celula(letra(i) + "3", c, 1)).join("") + "</row>"]
+			.concat(corpo.map((r, n) => '<row r="' + (n + 4) + '">' + r.map((v, i) => celula(letra(i) + (n + 4), v)).join("") + "</row>"));
+		const larguras = cab.map((c) => ({ Processo: 28, Data: 18, "Atraso (dias)": 13, Tipo: 46, "Réu preso": 11 })[c] || 15);
+		const ultima = letra(cab.length - 1) + (corpo.length + 3);
+		const planilha = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+			'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+			'<sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+			"<cols>" + larguras.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join("") + "</cols>" +
+			"<sheetData>" + linhasXml.join("") + "</sheetData>" +
+			'<autoFilter ref="A3:' + ultima + '"/></worksheet>';
+		const arquivos = [
+			["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+			["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+			["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Audiências" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'Audiências\'!$A$3:$' + letra(cab.length - 1) + "$" + (corpo.length + 3) + "</definedName></definedNames></workbook>"],
+			["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+			["xl/styles.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+			["xl/worksheets/sheet1.xml", planilha],
+		];
+		baixarArquivo(zipSimples(arquivos), nomeDoArquivo(item, "xlsx"));
+	}
+
+	function htmlTexto(v) {
+		return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+	}
+
+	// PDF: abre a lista numa página de impressão, já formatada; na janela de
+	// impressão do navegador, escolha "Salvar como PDF".
+	function baixarPdf(item, linhas, titulo) {
+		const { cab, corpo } = tabelaParaExportar(item, linhas);
+		const janelaPdf = window.open("", "_blank");
+		if (!janelaPdf) {
+			alert("O navegador bloqueou a janela do PDF. Permita janelas (pop-ups) para o Projudi e tente de novo.");
+			return;
+		}
+		const agora = new Date();
+		const quando = agora.toLocaleDateString("pt-BR") + " " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+		const html = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + htmlTexto(nomeDoArquivo(item, "pdf").replace(/\.pdf$/, "")) + "</title><style>" +
+			"@page { size: A4; margin: 14mm 12mm; } body { font: 11px Arial, Helvetica, sans-serif; color: #222; margin: 0; } @media screen { body { margin: 16px; } }" +
+			"h1 { font-size: 16px; margin: 0 0 2px; } .sub { color: #555; margin: 0 0 10px; }" +
+			"table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-align: top; }" +
+			"th { background: #eee; } thead { display: table-header-group; } tr { page-break-inside: avoid; } .preso { color: #b00000; font-weight: bold; }" +
+			".aviso { margin: 0 0 10px; padding: 6px 8px; background: #fff8d8; border: 1px solid #e5d48a; } @media print { .aviso { display: none; } }" +
+			"</style></head><body>" +
+			'<p class="aviso">Na janela de impressão, escolha <b>Salvar como PDF</b> em "Destino".</p>' +
+			"<h1>" + htmlTexto(titulo) + '</h1><p class="sub">' + htmlTexto(corpo.length + " audiência(s) · gerado em " + quando + " pela extensão, a partir do Projudi") + "</p>" +
+			"<table><thead><tr>" + cab.map((c) => "<th>" + htmlTexto(c) + "</th>").join("") + "</tr></thead><tbody>" +
+			corpo.map((r) => "<tr>" + r.map((v) => (v instanceof Date ? v.toLocaleDateString("pt-BR") + " " + v.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : v)).map((v, i) => "<td" + (cab[i] === "Réu preso" && v === "Sim" ? ' class="preso"' : "") + ">" + htmlTexto(v) + "</td>").join("") + "</tr>").join("") +
+			"</tbody></table></body></html>";
+		janelaPdf.document.open();
+		janelaPdf.document.write(html);
+		janelaPdf.document.close();
+		janelaPdf.focus();
+		setTimeout(() => janelaPdf.print(), 300);
+	}
+
 	// "Audiência de Instrução e Julgamento" → "Instrução e Julgamento".
 	function tipoCurto(tipo) {
 		return normalizar(tipo).replace(/^audi[eê]ncia\s+(de\s+|do\s+|da\s+)?/i, "") || "Sem tipo";
@@ -991,8 +1138,23 @@
 		const j = texto("div");
 		j.id = "pdp-aud-janela";
 		j.setAttribute("role", "dialog");
-		j.appendChild(texto("div", "pdp-aud-jtitulo", item.titulo + " (" + resultado.total + ")"));
+		const titulo = texto("div", "pdp-aud-jtitulo");
+		titulo.appendChild(texto("span", "", item.titulo + " (" + resultado.total + ")"));
+		j.appendChild(titulo);
 		const todas = resultado.linhas.slice().sort((a, b) => (a.data && b.data ? a.data - b.data : 0));
+		// Baixar: a lista toda ou, com o filtro em uso, só as encontradas.
+		const botoes = titulo.appendChild(texto("span", "pdp-aud-jbaixar"));
+		const tituloDoArquivo = () => item.titulo + (busca && busca.value.trim() ? " — filtro: " + busca.value.trim() : "");
+		[["Excel", "Baixar a lista em planilha do Excel (.xlsx)", () => baixarExcel(item, linhas, tituloDoArquivo())],
+			["PDF", "Abrir a lista para salvar em PDF", () => baixarPdf(item, linhas, tituloDoArquivo())]].forEach(([nome, dica, acao]) => {
+			const b = botoes.appendChild(texto("button", "pdp-aud-jbotao", "⬇ " + nome));
+			b.type = "button";
+			b.title = dica;
+			b.addEventListener("click", (ev) => {
+				ev.preventDefault();
+				acao();
+			});
+		});
 		const tipos = resumoPorTipo(todas);
 		if (tipos) j.appendChild(tipos);
 		let busca = null;

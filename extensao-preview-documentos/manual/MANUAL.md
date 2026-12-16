@@ -3419,12 +3419,14 @@ dentro do próprio **Para Realizar**; agora ficam neste quadro.
    - **Próximos 7 dias**: as audiências marcadas de amanhã até daqui a 7
      dias, com, logo abaixo, quantas são de réu preso (em vermelho). Ajuda
      a conferir a tempo intimações, requisições e escoltas;
-   - **Futuras**: as audiências ainda não movimentadas marcadas de
-     **amanhã em diante**;
+   - **Futuras (todas)**: as audiências ainda não movimentadas marcadas de
+     **amanhã em diante**, de processos com réu **preso** e com réu
+     **solto** (todas);
    - **Futuras (réu preso)**: quantas das futuras são de processo com
      **réu preso** (número em vermelho).
 
-   Abaixo de **Futuras** e de **Futuras (réu preso)**, em letras
+   Os nomes dos números ficam em **negrito**. Abaixo de **Futuras
+   (todas)** e de **Futuras (réu preso)**, em letras
    pequenas, aparecem a data da **última** audiência marcada (a de data mais
    distante, que fica na última página da busca), com o rótulo **mais
    antiga** (por exemplo, **mais antiga: 02/12/2027**); quanto falta para
@@ -3458,6 +3460,16 @@ dentro do próprio **Para Realizar**; agora ficam neste quadro.
    por aquele tipo (clicar de novo limpa). Enquanto você usa o filtro, a
    janelinha não fecha ao tirar o mouse: para fechá-la, clique fora dela
    ou aperte **Esc**.
+
+   Para guardar ou imprimir a lista, use os botões no alto da janelinha
+   (vão todas as audiências da lista ou, com o filtro em uso, só as
+   encontradas):
+   - **⬇ Excel**: baixa uma planilha (.xlsx), com processo, data, tipo e
+     réu preso (Sim/Não), pronta para ordenar e filtrar no Excel;
+   - **⬇ PDF**: abre a lista numa página pronta para impressão e, em
+     seguida, a janela de impressão do navegador; em **Destino**, escolha
+     **Salvar como PDF** e clique em **Salvar**. Se nada abrir, permita
+     janelas (pop-ups) para o Projudi no navegador.
 4. **Clique** no total para abrir a tela do Projudi já pesquisada: a
    **Listagem de Audiências** em **Pendentes** (ou **Para Hoje**), ou a
    **Busca de Audiências** em **Não Movimentadas** (nas futuras). Com
@@ -3629,7 +3641,7 @@ está em [COMO-ATUALIZAR.md](COMO-ATUALIZAR.md)).
 
 | Versão | Data | Alterações no manual |
 |---|---|---|
-| 36 | 16/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo e campo para filtrar por número ou tipo; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
+| 36 | 16/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo, campo para filtrar por número ou tipo e botões **⬇ Excel** (planilha .xlsx) e **⬇ PDF** (página para salvar em PDF); o número "Futuras" passa a se chamar **Futuras (todas)** e os nomes dos números ficam em negrito; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
 | 35 | 23/11/2026 | Sem alteração de texto; corrigido um erro em que a extensão podia repetir, sem o usuário perceber, o envio de uma comunicação feita pela aba **Vínculos** (botão **Enviar Comunicacao**), gerando a mesma comunicação várias vezes no processo de destino, como já tinha acontecido com o arquivamento. Depois do envio, o Projudi mostra a tela do processo no endereço da própria ação; os quadros de **Monitoração eletrônica** e de **Suspensão** do cabeçalho podiam, ao procurar seus dados, abrir em segundo plano esse mesmo endereço, o que enviava a comunicação de novo. Agora eles ignoram esses links, e a extensão inteira passou a recusar abrir em segundo plano o endereço de uma ação que acabou de ser feita. |
 | 34 | 17/11/2026 | Atalho **…** antes da primeira linha de cada evento válido (7.7): ao passar o mouse, clicar ou usar o teclado, mostra grupos de ações, preferências e combos. Clicar em uma opção seleciona o evento como referência e abre o painel junto dele. |
 | 33 | 13/11/2026 | Corrigido (seção 9.15): clicar no número das **Prescrições vencidas** abrindo em outra aba (Ctrl+clique ou botão do meio do mouse) mostrava a tela **Prescrições de processos ativos** sem as caixas marcadas, com um total diferente do quadro. Agora essa tela já vem com **Somente sem sentença anotada** e **Agrupar por processo** marcados e pesquisada, com o mesmo total do quadro. Passo 3 ajustado. Sem vídeo novo. |

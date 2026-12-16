@@ -2335,9 +2335,9 @@ CENAS.V77 = {
 		await S.titleCard("VÍDEO V77", "Quadro Audiências", "Pendentes, para hoje e futuras (com réu preso) na Análise de Juntadas.");
 		await S.cap("No Projudi, as <b>audiências pendentes</b>, <b>de hoje</b> e <b>futuras</b> só aparecem em <b>Audiências → Listagem</b> ou <b>Buscar Pauta</b>, pesquisando.", { ms: 4800 });
 		$("#quadroAud").style.display = "";
-		$("#aud").insertAdjacentHTML("beforeend", linha("Pendentes:", num(7, "vap") + '<span id="dap" style="margin-left:10px;font-size:11px;color:#555"><b style="color:#d00000">2 com réu preso</b> · 2 há mais de 30 dias · mais antiga: 06/10/2026 (71 dias)</span>', "lap") + linha("Para hoje:", num(3, "vah"), "lah") +
-			linha("Próximos 7 dias:", num(4, "vas") + '<span style="margin-left:10px;font-size:11px;color:#d00000;font-weight:bold">3 com réu preso</span>', "las") +
-			linha("Futuras:", num(581, "vaf") + '<span style="margin-left:10px;font-size:11px;color:#555">mais antiga: 16/02/2028 · daqui a 14 meses · <u>0009289-94.2024.8.16.0033</u></span>', "laf") + linha("Futuras (réu preso):", '<a class="link" style="font-weight:bold;color:#d00000"><u>28</u></a>', "lafp"));
+		$("#aud").insertAdjacentHTML("beforeend", linha("<b>Pendentes:</b>", num(7, "vap") + '<span id="dap" style="margin-left:10px;font-size:11px;color:#555"><b style="color:#d00000">2 com réu preso</b> · 2 há mais de 30 dias · mais antiga: 06/10/2026 (71 dias)</span>', "lap") + linha("<b>Para hoje:</b>", num(3, "vah"), "lah") +
+			linha("<b>Próximos 7 dias:</b>", num(4, "vas") + '<span style="margin-left:10px;font-size:11px;color:#d00000;font-weight:bold">3 com réu preso</span>', "las") +
+			linha("<b>Futuras (todas):</b>", num(581, "vaf") + '<span style="margin-left:10px;font-size:11px;color:#555">mais antiga: 16/02/2028 · daqui a 14 meses · <u>0009289-94.2024.8.16.0033</u></span>', "laf") + linha("<b>Futuras (réu preso):</b>", '<a class="link" style="font-weight:bold;color:#d00000"><u>28</u></a>', "lafp"));
 		S.hl("#quadroAud", 3);
 		await S.cap("Na aba <b>Análise de Juntadas</b>, a extensão cria o quadro <b>Audiências</b>, logo abaixo do <b>Para Realizar</b> — cada número só aparece quando há pelo menos uma.", { ms: 5200 });
 		S.hlOff();
