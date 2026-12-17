@@ -1271,30 +1271,26 @@
 
 	// Etiquetas de tipo marcadas (tipo exato) e texto digitado, juntos.
 	// O texto digitado vale para o número do processo (com ou sem pontos e
-	// traços), o tipo ou a data (pedido do usuário): "17/12", "17/12/2026",
-	// "01/2027" (o mês), "13:15" ou o dia da semana ("sexta"). Na data, "7/1"
-	// vale como "07/01" e "17-12" ou "17.12" como "17/12".
-	function dataDaBusca(q) {
-		return q.replace(/(\d)[.\-](?=\d)/g, "$1/")
-			.replace(/(^|[^\d])(\d)(?=[\/:])/g, "$10$2")
-			.replace(/\/(\d)(?!\d)/g, "/0$1");
-	}
-
-	// Várias palavras (ex.: "preliminar 15/01" ou "15/01 13:15"): cada uma
-	// precisa aparecer no número, no tipo ou na data da audiência.
+	// traços), o tipo, o dia da semana ("sexta") ou a data, sempre no padrão
+	// dd/mm/aaaa e a partir do começo (pedido do usuário): a lista vai sendo
+	// filtrada enquanto se digita — "07" mostra as dos dias 07, "07/0" as de
+	// 07/01 a 07/09, "07/01/2027" só as desse dia; "7/1" não acha nada. A
+	// hora segue o mesmo jeito: "13:" mostra as das 13 horas, "13:15" as
+	// desse horário. Com mais de uma palavra (ex.: "preliminar 15/01" ou
+	// "15/01 13:15"), cada uma precisa aparecer.
 	function filtrarLinhas(todas, tipos, textoBusca) {
-		const termos = semAcento(textoBusca || "").split(/\s+/).filter(Boolean).map((t) => ({
-			numero: t.replace(/[.\-]/g, ""),
-			// Data: "7/1" acha 07/01, mas não 17/01 (começa num dígito novo).
-			data: /\d/.test(t) ? new RegExp("(^|\\D)" + dataDaBusca(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) : null,
-			texto: t,
-		}));
+		const termos = semAcento(textoBusca || "").split(/\s+/).filter(Boolean);
 		if (!termos.length && !tipos.size) return todas;
 		const combina = (l) => {
+			const data = l.dataTexto || "";
 			const numero = semAcento(l.numero).replace(/[.\-\s]/g, "");
-			const data = semAcento((l.data ? DIAS_LONGOS[l.data.getDay()] + " " : "") + (l.dataTexto || ""));
-			const textos = semAcento(l.tipo) + " " + data;
-			return termos.every((t) => (t.numero && numero.includes(t.numero)) || (t.data && t.data.test(data)) || (!/\d/.test(t.texto) && textos.includes(t.texto)));
+			const textos = semAcento(l.tipo + " " + (l.data ? DIAS_LONGOS[l.data.getDay()] : ""));
+			return termos.every((t) => {
+				if (/^\d{1,2}$/.test(t) || /^\d{1,2}\/[\d\/]*$/.test(t)) return data.startsWith(t); // data
+				if (/^\d{1,2}:\d{0,2}$/.test(t)) return data.slice(11).startsWith(t); // hora
+				if (/^[\d.\-]+$/.test(t)) return numero.includes(t.replace(/[.\-]/g, "")); // processo
+				return textos.includes(t);
+			});
 		};
 		return todas.filter((l) => (!tipos.size || tipos.has(tipoCurto(l.tipo))) && (!termos.length || combina(l)));
 	}
@@ -1446,7 +1442,7 @@
 		// depois, quando as páginas seguintes chegam).
 		const busca = j.appendChild(texto("input", "pdp-aud-jbusca"));
 		busca.type = "search";
-		busca.placeholder = "Filtrar por número do processo, tipo ou data (ex.: 17/12)";
+		busca.placeholder = "Filtrar por número do processo, tipo ou data (dd/mm/aaaa)";
 		busca.setAttribute("aria-label", "Filtrar a lista");
 		busca.hidden = todas.length <= LINHAS_INICIAIS;
 		const corpo = texto("div", "pdp-aud-jcorpo");

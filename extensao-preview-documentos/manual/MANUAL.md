@@ -3493,11 +3493,17 @@ dentro do próprio **Para Realizar**; agora ficam neste quadro.
    clique de novo na etiqueta. Quando a lista tem mais de 10 audiências, há
    também o campo **Filtrar por número do processo, tipo ou data**: digite
    parte do número, do tipo ou da **data** e a lista mostra só as que
-   combinam (vale junto com as etiquetas marcadas). Na data, vale o dia
-   (**17/12** ou **17/12/2026**; também **7/1**, que acha 07/01), o mês
-   (**01/2027**), a hora (**13:15**) ou o dia da semana (**sexta**). Dá
-   para juntar mais de uma palavra, por exemplo **preliminar 15/01** ou
-   **15/01 13:15**: a lista mostra só as audiências em que todas aparecem. Enquanto houver um filtro em uso, a janelinha
+   combinam (vale junto com as etiquetas marcadas). A **data** segue o
+   padrão **dd/mm/aaaa**, a partir do começo, e a lista vai sendo filtrada
+   enquanto você digita: **07** mostra as audiências dos dias 07; **07/0**,
+   as de 07/01 a 07/09; **07/01** ou **07/01/2027**, só as desse dia.
+   Escreva sempre o dia e o mês com dois números: **7/1** não acha nada.
+   A hora segue o mesmo jeito (**13:** mostra as das 13 horas; **13:15**,
+   as desse horário). Também vale o dia da semana (**sexta**). Um ou dois
+   números sozinhos são lidos como o dia; para achar um processo, digite
+   três números ou mais do número dele. Dá para juntar mais de uma
+   palavra, por exemplo **preliminar 15/01** ou **15/01 13:15**: a lista
+   mostra só as audiências em que todas aparecem. Enquanto houver um filtro em uso, a janelinha
    não fecha ao tirar o mouse: para fechá-la, clique fora dela ou aperte
    **Esc**.
 
