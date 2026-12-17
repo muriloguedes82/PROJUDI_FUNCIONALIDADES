@@ -1,6 +1,6 @@
 # PROJUDI_FUNCIONALIDADES
 
-> 📘 **[Manual do usuário da extensão](extensao-preview-documentos/manual/MANUAL.md)** — todas as funções,
+> 📘 **[Manual do usuário da extensão](extensao-projudi/manual/MANUAL.md)** — todas as funções,
 > passo a passo.
 >
 > ⚖️ Desde a versão 18 a extensão funciona **só no Projudi**. As funções do
@@ -17,7 +17,7 @@ abrir um processo):
 - Para enviar documentos do processo por WhatsApp ou por e-mail, é preciso
   baixar cada arquivo manualmente e anexá-los um a um.
 
-A pasta [`extensao-preview-documentos/`](./extensao-preview-documentos) contém
+A pasta [`extensao-projudi/`](./extensao-projudi) contém
 uma extensão de navegador que resolve os três casos:
 
 1. Exibe o documento em um painel sobreposto ao simplesmente passar o mouse

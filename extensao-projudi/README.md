@@ -1860,7 +1860,7 @@ de aceitar, recarregue as páginas do Projudi que já estavam abertas.
 1. Acesse `chrome://extensions` (ou `edge://extensions`).
 2. Ative o "Modo do desenvolvedor".
 3. Clique em "Carregar sem compactação" e selecione a pasta
-   `extensao-preview-documentos`.
+   `extensao-projudi`.
 4. Na aba de Termos de Uso que se abre, marque a concordância e clique em
    "Aceitar e ativar a extensão".
 5. Abra um processo no Projudi (TJPR) e passe o mouse sobre um

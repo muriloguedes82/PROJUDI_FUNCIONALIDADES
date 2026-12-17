@@ -183,15 +183,20 @@ advogado(a) ou de assessor(a) de advogado — veja [10.2](#cap-10-2).
 
 **Para que serve:** colocar a extensão no navegador.
 
-**Passo a passo:**
+**Forma indicada:** instale a extensão pela **Chrome Web Store** (a loja de
+extensões do Chrome). Assim ela recebe as atualizações sozinha
+([2.3](#cap-2-3)).
 
-1. Tenha a pasta **extensao-preview-documentos** no computador (fornecida
+**Passo a passo (instalação a partir de uma pasta, só para testes):** a
+extensão instalada desta forma **não** recebe as atualizações da loja.
+
+1. Tenha a pasta **extensao-projudi** no computador (fornecida
    pelo responsável pela extensão, ou baixada deste repositório).
 2. No Chrome, abra o endereço `chrome://extensions` (no Edge,
    `edge://extensions`).
 3. Ative o botão **Modo do desenvolvedor** (canto superior direito).
 4. Clique em **Carregar sem compactação**.
-5. Escolha a pasta **extensao-preview-documentos** (a que contém o
+5. Escolha a pasta **extensao-projudi** (a que contém o
    arquivo `manifest.json`) e confirme.
 6. A extensão aparece na lista com o nome **Assistente Projudi – Ações Rápidas e Pré-visualização** e a página de **Termos de Uso** se abre
    sozinha — siga o item [2.2](#cap-2-2).
@@ -3539,7 +3544,7 @@ está em [COMO-ATUALIZAR.md](COMO-ATUALIZAR.md)).
 
 | Versão | Data | Alterações no manual |
 |---|---|---|
-| 36 | 17/12/2026 | Atualização da extensão (2.3) e Menu (2.6): a extensão deixou de procurar versões novas no GitHub e de mostrar o aviso **🆕 Há novidades na extensão!**, o ponto azul no ícone da balança e a faixa **"Versão nova disponível"**. As atualizações passam a ser feitas só pela Chrome Web Store, que atualiza a extensão sozinha. Ao atualizar, a extensão apaga o aviso que versões antigas tinham guardado. |
+| 36 | 17/12/2026 | Atualização da extensão (2.3) e Menu (2.6): a extensão deixou de procurar versões novas no GitHub e de mostrar o aviso **🆕 Há novidades na extensão!**, o ponto azul no ícone da balança e a faixa **"Versão nova disponível"**. As atualizações passam a ser feitas só pela Chrome Web Store, que atualiza a extensão sozinha. Ao atualizar, a extensão apaga o aviso que versões antigas tinham guardado. Instalação (2.1): a forma indicada passa a ser a Chrome Web Store; a pasta da extensão passou a se chamar **extensao-projudi**. |
 | 35 | 23/11/2026 | Sem alteração de texto; corrigido um erro em que a extensão podia repetir, sem o usuário perceber, o envio de uma comunicação feita pela aba **Vínculos** (botão **Enviar Comunicacao**), gerando a mesma comunicação várias vezes no processo de destino, como já tinha acontecido com o arquivamento. Depois do envio, o Projudi mostra a tela do processo no endereço da própria ação; os quadros de **Monitoração eletrônica** e de **Suspensão** do cabeçalho podiam, ao procurar seus dados, abrir em segundo plano esse mesmo endereço, o que enviava a comunicação de novo. Agora eles ignoram esses links, e a extensão inteira passou a recusar abrir em segundo plano o endereço de uma ação que acabou de ser feita. |
 | 34 | 17/11/2026 | Atalho **…** antes da primeira linha de cada evento válido (7.7): ao passar o mouse, clicar ou usar o teclado, mostra grupos de ações, preferências e combos. Clicar em uma opção seleciona o evento como referência e abre o painel junto dele. |
 | 33 | 13/11/2026 | Corrigido (seção 9.15): clicar no número das **Prescrições vencidas** abrindo em outra aba (Ctrl+clique ou botão do meio do mouse) mostrava a tela **Prescrições de processos ativos** sem as caixas marcadas, com um total diferente do quadro. Agora essa tela já vem com **Somente sem sentença anotada** e **Agrupar por processo** marcados e pesquisada, com o mesmo total do quadro. Passo 3 ajustado. Sem vídeo novo. |
