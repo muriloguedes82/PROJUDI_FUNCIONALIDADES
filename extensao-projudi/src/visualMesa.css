@@ -111,7 +111,8 @@ html.pdp-vm input.pdp-vm-busca { color: var(--vm-texto); }
 html.pdp-vm .pdp-vm-grade { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
 html.pdp-vm .pdp-vm-largo { grid-column: 1 / -1; }
 /* Análise de Juntadas: coluna estreita à esquerda (juntadas e conclusões), demais quadros à direita */
-html.pdp-vm .pdp-vm-juntadas { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 14px; align-items: start; }
+/* 330px: cabem lado a lado os detalhes das futuras do quadro Audiências (data e número único do processo) */
+html.pdp-vm .pdp-vm-juntadas { display: grid; grid-template-columns: minmax(240px, 330px) minmax(0, 1fr); gap: 14px; align-items: start; }
 html.pdp-vm .pdp-vm-col-esq { display: grid; gap: 14px; min-width: 0; }
 html.pdp-vm .pdp-vm-col-dir { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; min-width: 0; }
 html.pdp-vm .pdp-vm-col-esq .pdp-vm-blocos table.pdp-vm-tabela > tbody { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); }
@@ -121,6 +122,38 @@ html.pdp-vm .pdp-vm-cartao.pdp-vm-urgente { border-color: var(--vm-urgente-borda
 html.pdp-vm h4.pdp-vm-cartao-titulo { width: auto !important; display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 0; border: 0; background: none;
 	font: 700 11px var(--vm-fonte); letter-spacing: .06em; text-transform: uppercase; color: var(--vm-suave); }
 html.pdp-vm .pdp-vm-urgente h4.pdp-vm-cartao-titulo { color: var(--vm-urgente); }
+/* Análise de Juntadas: cartão "Audiências" (audienciasPendentes.js), com
+   tom de destaque próprio, como o de Com Urgência, mas noutra cor. Cinco
+   modelos (data-pdp-aud-tom, escolhido em TOM_AUDIENCIAS de visualMesa.js):
+   azul, ambar, violeta, verdeagua e indigo. No tom Escuro suave, as mesmas
+   cores ficam mais claras sobre o fundo escuro. */
+html.pdp-vm .pdp-vm-audiencias { --vm-aud: #1f6f8b; --vm-aud-suave: #dcecf2; --vm-aud-borda: #9cc6d6; }
+html.pdp-vm .pdp-vm-audiencias[data-pdp-aud-tom="ambar"] { --vm-aud: #9a5b06; --vm-aud-suave: #f6e6c6; --vm-aud-borda: #dfbd83; }
+html.pdp-vm .pdp-vm-audiencias[data-pdp-aud-tom="violeta"] { --vm-aud: #6a4c93; --vm-aud-suave: #e9e1f3; --vm-aud-borda: #c3b0dd; }
+html.pdp-vm .pdp-vm-audiencias[data-pdp-aud-tom="verdeagua"] { --vm-aud: #23735f; --vm-aud-suave: #d5ece4; --vm-aud-borda: #96cbb9; }
+html.pdp-vm .pdp-vm-audiencias[data-pdp-aud-tom="indigo"] { --vm-aud: #3a54a4; --vm-aud-suave: #e0e6f6; --vm-aud-borda: #aebde6; }
+html[data-pdp-vm-cor="escuro"].pdp-vm .pdp-vm-audiencias { --vm-aud: #8fd0e6; --vm-aud-suave: #1f3640; --vm-aud-borda: #35606e; }
+html[data-pdp-vm-cor="escuro"].pdp-vm .pdp-vm-audiencias[data-pdp-aud-tom="ambar"] { --vm-aud: #f0c27a; --vm-aud-suave: #42331b; --vm-aud-borda: #7a5d2e; }
+html[data-pdp-vm-cor="escuro"].pdp-vm .pdp-vm-audiencias[data-pdp-aud-tom="violeta"] { --vm-aud: #c9b3ea; --vm-aud-suave: #362c44; --vm-aud-borda: #5f4d7a; }
+html[data-pdp-vm-cor="escuro"].pdp-vm .pdp-vm-audiencias[data-pdp-aud-tom="verdeagua"] { --vm-aud: #8fdcc4; --vm-aud-suave: #1d3a32; --vm-aud-borda: #36695a; }
+html[data-pdp-vm-cor="escuro"].pdp-vm .pdp-vm-audiencias[data-pdp-aud-tom="indigo"] { --vm-aud: #b1c0f0; --vm-aud-suave: #262f4a; --vm-aud-borda: #48568a; }
+html.pdp-vm .pdp-vm-cartao.pdp-vm-audiencias { border-color: var(--vm-aud-borda); background: linear-gradient(var(--vm-aud-suave), var(--vm-cartao) 46px); }
+html.pdp-vm .pdp-vm-audiencias h4.pdp-vm-cartao-titulo { color: var(--vm-aud); }
+html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos table.pdp-vm-tabela > tbody { column-gap: 12px; }
+/* Três grupos no quadro Audiências (pendentes e hoje · próximos 7 dias ·
+   futuras), separados por mais espaço e uma linha fina no tom do quadro. A
+   linha da 2ª coluna das futuras avança sobre o vão entre as colunas, para
+   parecer uma linha só. */
+html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos table.pdp-vm-tabela > tbody { row-gap: 14px; }
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-semana],
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-futuras],
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-futuras-preso] { padding-top: 12px; border-top: 1px solid var(--vm-aud-borda); }
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-futuras-preso] { margin-left: -12px; padding-left: 12px; }
+/* rótulos do quadro Audiências em negrito (pedido do usuário) */
+html.pdp-vm .pdp-vm-audiencias table.pdp-vm-tabela td.pdp-vm-rotulo, html.pdp-vm .pdp-vm-audiencias table.pdp-vm-tabela td.pdp-vm-rotulo label { font-weight: 700 !important; }
+html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos td.pdp-vm-valor > a { color: var(--vm-aud); }
+html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos span.contador { color: var(--vm-aud); }
+html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos span.contador.pdp-aud-num-vermelho { color: var(--vm-urgente); }
 html.pdp-vm .pdp-vm-vazio { padding: 7px 10px; border-radius: 6px; background: var(--vm-ok-suave); color: var(--vm-ok); font-size: 13px; }
 html.pdp-vm .pdp-vm-vazio[hidden] { display: none; }
 
@@ -239,3 +272,7 @@ html.pdp-vm div.pdp-vm-atalho:hover label { color: var(--vm-acento); text-decora
 html.pdp-vm a.pdp-vm-chip { display: inline-block; padding: 1px 9px; border: 1px solid var(--vm-linha); border-radius: 999px; background: var(--vm-fundo);
 	color: var(--vm-texto) !important; font-size: 12px; font-weight: 400; text-decoration: none !important; }
 html.pdp-vm a.pdp-vm-chip:hover { border-color: var(--vm-acento); color: var(--vm-acento) !important; }
+/* "Mesmo dia e horário" (só aparece quando há): abaixo das futuras, em
+   toda a largura, com o rótulo em vermelho. */
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-mesmo-horario] td.pdp-vm-rotulo,
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-mesmo-horario] td.pdp-vm-rotulo label { color: var(--vm-urgente) !important; }

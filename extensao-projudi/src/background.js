@@ -1103,3 +1103,54 @@ function limparAvisoNovaVersao() {
 chrome.runtime.onInstalled.addListener(limparAvisoNovaVersao);
 chrome.runtime.onStartup.addListener(limparAvisoNovaVersao);
 limparAvisoNovaVersao();
+
+// ---------------------------------------------------------------------------
+// Quadro Audiências (audienciasPendentes.js): última contagem, para mostrar
+// os números na hora. Por segurança (pedido do usuário), fica só em
+// chrome.storage.session (em memória, nunca gravada em disco; some ao fechar
+// o navegador) e é apagada quando a pessoa sai do Projudi: clique em "Sair",
+// tela de login (sessão encerrada ou expirada) ou fechamento da última aba
+// do Projudi. Depois disso, a contagem é feita como se fosse a primeira vez.
+// O storage.session não é aberto aos content scripts (ali fica também o
+// token do Outlook): eles pedem por mensagem, e só de páginas do Projudi.
+const AUD_MEMORIA_PREFIXO = "pdpAudienciasUltimaContagem:";
+const AUD_PROJUDI = /^https:\/\/projudi[^./]*\.tjpr\.jus\.br\//;
+
+async function limparMemoriaAudiencias(motivo) {
+	const tudo = await chrome.storage.session.get(null);
+	const chaves = Object.keys(tudo).filter((k) => k.startsWith(AUD_MEMORIA_PREFIXO));
+	if (chaves.length) {
+		await chrome.storage.session.remove(chaves);
+		console.info(LOG_PREFIX, "Audiências: última contagem apagada (" + motivo + ")");
+	}
+}
+
+async function conferirAbasDoProjudi() {
+	const abas = await chrome.tabs.query({});
+	if (!abas.some((t) => AUD_PROJUDI.test(t.url || t.pendingUrl || ""))) await limparMemoriaAudiencias("nenhuma aba do Projudi aberta");
+}
+
+chrome.tabs.onRemoved.addListener(() => { conferirAbasDoProjudi().catch(() => {}); });
+chrome.tabs.onUpdated.addListener((_id, info) => { if (info.url) conferirAbasDoProjudi().catch(() => {}); });
+// Versões de teste desta função guardavam a contagem no storage.local
+// (em disco): apaga o que tiver ficado.
+chrome.runtime.onInstalled.addListener(() => {
+	chrome.storage.local.get(null).then((tudo) => {
+		const velhas = Object.keys(tudo).filter((k) => k.startsWith(AUD_MEMORIA_PREFIXO));
+		if (velhas.length) chrome.storage.local.remove(velhas);
+	}).catch(() => {});
+});
+
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+	if (!message || typeof message.type !== "string" || !message.type.startsWith("AUD_MEMORIA_")) return;
+	if (sender.id !== chrome.runtime.id || !AUD_PROJUDI.test(String(sender.url || ""))) return false;
+	const chave = String(message.chave || "");
+	if (message.type !== "AUD_MEMORIA_LIMPAR" && !chave.startsWith(AUD_MEMORIA_PREFIXO)) return false;
+	let tarefa;
+	if (message.type === "AUD_MEMORIA_LER") tarefa = chrome.storage.session.get(chave).then((d) => d[chave] || null);
+	else if (message.type === "AUD_MEMORIA_GRAVAR") tarefa = chrome.storage.session.set({ [chave]: message.valor }).then(() => true);
+	else if (message.type === "AUD_MEMORIA_LIMPAR") tarefa = limparMemoriaAudiencias(String(message.motivo || "saída do Projudi")).then(() => true);
+	else return false;
+	tarefa.then((r) => reply({ ok: true, valor: r })).catch((e) => reply({ ok: false, erro: e.message }));
+	return true;
+});

@@ -2316,8 +2316,8 @@ CENAS.V76 = {
 // ------------------------------------------------------------------ V77
 CENAS.V77 = {
 	arquivo: "V77-audiencias-pendentes-na-analise-de-juntadas.mp4",
-	titulo: "Audiências pendentes e para hoje na Análise de Juntadas",
-	secao: "9.17",
+	titulo: "Quadro Audiências na Análise de Juntadas",
+	secao: "9.20",
 	async run() {
 		browser(["*Projudi - Mesa do Analista"], "https://projudi.tjpr.jus.br/projudi/usuario/mesaAnalista.do?actionType=listaAnaliseJuntadas");
 		const linha = (rot, val, id) => '<tr' + (id ? ' id="' + id + '"' : "") + '><td class="l" style="width:220px">' + rot + "</td><td>" + val + "</td></tr>";
@@ -2330,23 +2330,35 @@ CENAS.V77 = {
 			linha("Retorno de Conclusão:", num(71)) +
 			linha("Mandados aguardando análise de retorno:", num(49)) +
 			linha("Prestações Pecuniárias em atraso:", num(8)) +
-			"</table></fieldset></div>");
-		await S.titleCard("VÍDEO V77", "Audiências pendentes e para hoje", "Os totais, o réu preso e a mais antiga aparecem na Análise de Juntadas.");
-		await S.cap("No Projudi, as <b>audiências pendentes</b> e as <b>de hoje</b> só aparecem em <b>Audiências → Listagem</b>, pesquisando.", { ms: 4800 });
-		$("#realizar").insertAdjacentHTML("beforeend", linha("Audiências pendentes:", num(24, "vap") + '<span id="dap" style="margin-left:10px;font-size:11px;color:#555"><b style="color:#d00000">2 com réu preso</b> · 5 há mais de 30 dias · mais antiga: 27/07/2026 (108 dias)</span>', "lap") + linha("Audiências para hoje:", num(3, "vah"), "lah"));
+			"</table></fieldset>" +
+			'<fieldset class="pj-fieldset" id="quadroAud" style="display:none;border-color:#dfbd83;background:linear-gradient(#f6e6c6,#fff 40px)"><legend style="color:#9a5b06">Audiências</legend><table class="pj-form" id="aud"></table></fieldset></div>');
+		await S.titleCard("VÍDEO V77", "Quadro Audiências", "Pendentes, para hoje e futuras (com réu preso) na Análise de Juntadas.");
+		await S.cap("No Projudi, as <b>audiências pendentes</b>, <b>de hoje</b> e <b>futuras</b> só aparecem em <b>Audiências → Listagem</b> ou <b>Buscar Pauta</b>, pesquisando.", { ms: 4800 });
+		$("#quadroAud").style.display = "";
+		$("#aud").insertAdjacentHTML("beforeend", linha("<b>Pendentes:</b>", num(7, "vap") + '<span id="dap" style="margin-left:10px;font-size:11px;color:#555"><b style="color:#d00000">2 com réu preso</b> · 2 há mais de 30 dias · mais antiga: 06/10/2026 (71 dias)</span>', "lap") + linha("<b>Para hoje:</b>", num(3, "vah"), "lah") +
+			linha("<b>Próximos 7 dias:</b>", num(4, "vas") + '<span style="margin-left:10px;font-size:11px;color:#d00000;font-weight:bold">3 com réu preso</span>', "las") +
+			linha("<b>Futuras (todas):</b>", num(581, "vaf") + '<span style="margin-left:10px;font-size:11px;color:#555">mais antiga: 16/02/2028 · daqui a 14 meses · <u>0009289-94.2024.8.16.0033</u></span>', "laf") + linha("<b>Futuras (réu preso):</b>", '<a class="link" style="font-weight:bold;color:#d00000"><u>28</u></a>', "lafp"));
+		S.hl("#quadroAud", 3);
+		await S.cap("Na aba <b>Análise de Juntadas</b>, a extensão cria o quadro <b>Audiências</b>, logo abaixo do <b>Para Realizar</b> — cada número só aparece quando há pelo menos uma.", { ms: 5200 });
+		S.hlOff();
 		S.hl("#lap", 3);
-		await S.cap("Na aba <b>Análise de Juntadas</b>, a extensão acrescenta no fim do quadro <b>Para Realizar</b> as <b>audiências pendentes</b> e as <b>para hoje</b> — só quando há pelo menos uma.", { ms: 5000 });
 		await S.cap("Nas pendentes, também quantas são de <b>réu preso</b> (em vermelho), quantas passam de <b>30 dias</b> e a <b>mais antiga</b>.", { ms: 5000 });
+		S.hlOff();
+		S.hl("#las", 3);
+		await S.cap("<b>Próximos 7 dias</b>: as audiências de amanhã até daqui a uma semana, com quantas são de <b>réu preso</b>.", { ms: 4600 });
+		S.hlOff();
+		S.hl("#laf", 3);
+		await S.cap("<b>Futuras</b>: as não movimentadas de amanhã em diante (Buscar Pauta). O de <b>réu preso</b> aparece quando todas as páginas são lidas.", { ms: 5400 });
 		S.hlOff();
 		await S.move("#vap");
 		const r = $("#vap").getBoundingClientRect();
 		const linhasJ = [["0006201-77.2026.8.16.0033", "27/07/2026 09:20", "108 dias", "Exame de Insanidade Mental", true], ["0002236-91.2026.8.16.0033", "18/08/2026 08:00", "86 dias", "Exame de Insanidade Mental", false], ["0001219-54.2025.8.16.0033", "06/10/2026 13:00", "37 dias", "Audiência Preliminar", false], ["0012415-55.2024.8.16.0033", "06/11/2026 13:00", "6 dias", "Audiência Preliminar", true]];
 		document.body.insertAdjacentHTML("beforeend", '<div id="jan" style="position:fixed;left:' + r.left + "px;top:" + (r.bottom + 6) + 'px;background:#fff;border:1px solid #b9bfa8;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.22);font:12px Arial;z-index:50">' +
-			'<div style="padding:6px 10px;font-weight:bold;background:#eef0e4">Audiências pendentes (24)</div><table style="border-collapse:collapse">' +
+			'<div style="padding:6px 10px;font-weight:bold;background:#eef0e4">Audiências pendentes (7)</div><table style="border-collapse:collapse">' +
 			'<tr style="color:#555;font-size:11px"><th style="padding:3px 8px;text-align:left">Processo</th><th style="padding:3px 8px;text-align:left">Data</th><th style="padding:3px 8px;text-align:left">Atraso</th><th style="padding:3px 8px;text-align:left">Tipo</th><th style="padding:3px 8px;text-align:left">Réu</th></tr>' +
 			linhasJ.map((l) => '<tr><td style="padding:3px 8px"><u>' + l[0] + '</u></td><td style="padding:3px 8px">' + l[1] + '</td><td style="padding:3px 8px;' + (parseInt(l[2]) > 30 ? "color:#d00000;font-weight:bold" : "") + '">' + l[2] + '</td><td style="padding:3px 8px">' + l[3] + '</td><td style="padding:3px 8px">' + (l[4] ? '<span style="background:#fde2e2;color:#b00000;border-radius:9px;padding:0 6px;font-weight:bold;font-size:11px">Réu preso</span>' : "") + "</td></tr>").join("") +
 			"</table></div>");
-		await S.cap("Pousando o mouse no número, abre a <b>lista das audiências</b>: processo, data, dias de atraso, tipo e <b>réu preso</b>.", { ms: 5200 });
+		await S.cap("Pousando o mouse no número, abre a <b>lista das audiências</b>: processo, data, dias de atraso, tipo e <b>réu preso</b>. A lista mostra 10; role para ver as demais.", { ms: 5200 });
 		$("#jan").remove();
 		await S.click("#vap");
 		browser(["*Projudi - Listagem de Audiências"], "https://projudi.tjpr.jus.br/projudi/audiencia/busca.do?actionType=listar");
@@ -2360,7 +2372,7 @@ CENAS.V77 = {
 		S.hl("#navap", 3);
 		await S.cap("Clicando no número, abre a <b>Listagem de Audiências</b> já pesquisada em <b>Pendentes</b>.", { ms: 4600 });
 		S.hlOff();
-		await S.endCard("Análise de Juntadas → Para Realizar → Audiências pendentes e para hoje → mouse no número (lista) ou clique (Listagem).");
+		await S.endCard("Análise de Juntadas → quadro Audiências → mouse no número (lista) ou clique (tela do Projudi já pesquisada).");
 	},
 };
 
