@@ -19,8 +19,8 @@ CENAS.V01 = {
 		$("#devt").style.background = "#1a73e8"; $("#devk").style.left = "19px"; $("#devbar").style.display = "block";
 		await S.cap("Clique em <b>Carregar sem compactação</b>.");
 		await S.click("#unpacked");
-		const m = modal('<h3>Selecionar pasta</h3><div class="x-list"><div>📁 Documentos</div><div id="pasta" style="background:#e8f0fe">📁 extensao-preview-documentos</div><div>📁 Downloads</div></div><div style="text-align:right;margin-top:12px"><span class="pj-btn">Cancelar</span> <span class="pj-btn primary" id="sel">Selecionar pasta</span></div>', { top: 170 });
-		await S.cap("Escolha a pasta <b>extensao-preview-documentos</b> (a pasta que contém o arquivo manifest.json).");
+		const m = modal('<h3>Selecionar pasta</h3><div class="x-list"><div>📁 Documentos</div><div id="pasta" style="background:#e8f0fe">📁 extensao-projudi</div><div>📁 Downloads</div></div><div style="text-align:right;margin-top:12px"><span class="pj-btn">Cancelar</span> <span class="pj-btn primary" id="sel">Selecionar pasta</span></div>', { top: 170 });
+		await S.cap("Escolha a pasta <b>extensao-projudi</b> (a pasta que contém o arquivo manifest.json).");
 		await S.click("#pasta");
 		await S.click("#sel");
 		closeModal();

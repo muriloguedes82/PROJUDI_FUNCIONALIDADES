@@ -4,11 +4,11 @@ O pacote do Firefox é gerado a partir da mesma pasta da edição da Chrome
 Web Store. Na raiz do repositório:
 
 ```bash
-node extensao-preview-documentos/store/firefox/gerar-pacote-firefox.mjs
+node extensao-projudi/store/firefox/gerar-pacote-firefox.mjs
 ```
 
-O arquivo `assistente-projudi-firefox.zip` sai na raiz do repositório (ou
-no caminho passado como argumento). Não faça commit dele.
+O arquivo `assistente-projudi-firefox.zip` sai na pasta `pacotes/` da raiz
+(ignorada pelo git), ou no caminho passado como argumento.
 
 ## O que muda em relação ao pacote do Chrome
 

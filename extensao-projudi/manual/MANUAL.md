@@ -4,10 +4,10 @@
 
 | Item | Informação |
 |---|---|
-| **Versão do manual** | 35 |
-| **Versão da extensão** | 35 |
-| **Data desta versão** | 23/11/2026 |
-| **Edição** | Chrome Web Store (instalada e atualizada pela loja) |
+| **Versão do manual** | 37 |
+| **Versão da extensão** | 37 |
+| **Data desta versão** | 17/12/2026 |
+| **Edição** | Chrome Web Store, sem nada do SEEU (instalada e atualizada pela loja) |
 | **Público** | Servidores(as) e magistrados(as) que já sabem abrir um processo no Projudi e navegar pelas abas dele e do sistema |
 
 > **Como abrir este manual.** No Projudi, clique no ícone da balança
@@ -103,7 +103,7 @@
    - 9.17 [Conclusões por juiz](#cap-9-17)
    - 9.18 [Totais de juntadas por tipo na Análise de Juntadas](#cap-9-18)
    - 9.19 [Dispensa rápida por tipo na Análise de Juntadas](#cap-9-19)
-   - 9.20 [Audiências pendentes e para hoje na Análise de Juntadas](#cap-9-20)
+   - 9.20 [Quadro Audiências na Análise de Juntadas](#cap-9-20)
    - 9.21 [Dias de atraso na Listagem de Audiências](#cap-9-21)
 10. [Privacidade e perfis bloqueados](#cap-10)
     - 10.1 [O que fica guardado no seu navegador](#cap-10-1)
@@ -184,18 +184,26 @@ advogado(a) ou de assessor(a) de advogado — veja [10.2](#cap-10-2).
 
 **Para que serve:** colocar a extensão no navegador.
 
-**Passo a passo:**
+**Forma indicada:** instale a extensão pela **Chrome Web Store** (a loja de
+extensões do Chrome). Assim ela recebe as atualizações sozinha
+([2.3](#cap-2-3)).
 
-1. No Chrome, abra a **Chrome Web Store** e procure por **Projudi** (ou
-   por **Assistente Projudi**).
-2. Abra **Assistente Projudi – Ações Rápidas e Pré-visualização** e clique
-   em **Usar no Chrome** (ou **Adicionar ao Chrome**).
-3. Confirme em **Adicionar extensão**.
-4. A página de **Termos de Uso** se abre sozinha — siga o item
-   [2.2](#cap-2-2).
+**Passo a passo (instalação a partir de uma pasta, só para testes):** a
+extensão instalada desta forma **não** recebe as atualizações da loja.
 
-**Bom saber:** no Edge, a mesma página da Chrome Web Store funciona: o
-Edge pede para **Permitir extensões de outras lojas** na primeira vez.
+1. Tenha a pasta **extensao-projudi** no computador (fornecida
+   pelo responsável pela extensão, ou baixada deste repositório).
+2. No Chrome, abra o endereço `chrome://extensions` (no Edge,
+   `edge://extensions`).
+3. Ative o botão **Modo do desenvolvedor** (canto superior direito).
+4. Clique em **Carregar sem compactação**.
+5. Escolha a pasta **extensao-projudi** (a que contém o
+   arquivo `manifest.json`) e confirme.
+6. A extensão aparece na lista com o nome **Assistente Projudi – Ações Rápidas e Pré-visualização** e a página de **Termos de Uso** se abre
+   sozinha — siga o item [2.2](#cap-2-2).
+
+**Bom saber:** não apague nem mova a pasta depois de instalar: o navegador
+usa os arquivos dela.
 
 <a id="cap-2-2"></a>
 ### 2.2 Termos de Uso
@@ -226,24 +234,27 @@ Projudi.
 <a id="cap-2-3"></a>
 ### 2.3 Atualização da extensão
 
-**Para que serve:** saber como a extensão recebe as novidades.
+**Para que serve:** manter a extensão sempre na versão mais nova.
 
-**Como funciona:** a **Chrome Web Store atualiza a extensão sozinha**, sem
-você fazer nada. Não aparece aviso de versão nova nem é preciso baixar
-arquivos.
-
-**As minhas preferências continuam depois da atualização?** **Sim**: o
-navegador guarda as preferências junto da extensão instalada. Elas **se
-perdem** só se você **remover** a extensão. Por segurança, de tempos em
-tempos use **⬇ Exportar** no Menu ([2.6](#cap-2-6)) e guarde o arquivo; se
-algo faltar, use **⬆ Importar** com ele.
+**Como funciona:** a extensão é atualizada **só pela Chrome Web Store** (a
+loja de extensões do Chrome). O navegador confere sozinho se saiu uma versão
+nova e a instala, sem você precisar fazer nada. As suas preferências, combos
+e listas continuam como estavam.
 
 **Bom saber:**
 
-- A versão instalada aparece no topo do Menu e em `chrome://extensions`.
-  Compare com a versão na capa deste manual.
-- Se quiser receber uma atualização na hora, abra `chrome://extensions`,
-  ligue **Modo do desenvolvedor** e clique em **Atualizar**.
+- Desde a versão 36 a extensão **não mostra mais** o aviso **🆕 Há
+  novidades na extensão!**, nem o ponto azul no ícone da balança, nem a
+  faixa **"Versão nova disponível"** no Menu. Se um desses avisos ainda
+  aparecer, a sua extensão foi instalada a partir de uma pasta (forma usada
+  nas primeiras versões) e não recebe as atualizações da loja: exporte as
+  preferências (Menu → **⬇ Exportar**, [2.6](#cap-2-6)), remova essa
+  extensão em `chrome://extensions`, instale a extensão pela Chrome Web
+  Store e use **⬆ Importar** com o arquivo exportado.
+- A versão instalada aparece no card da extensão, em `chrome://extensions`,
+  e no topo do Menu. Compare com a versão na capa deste manual.
+- Depois de uma atualização, recarregue (**F5**) as abas do Projudi,
+  WhatsApp Web e Outlook que estavam abertas.
 
 <a id="cap-2-4"></a>
 ### 2.4 A barra de botões da extensão
@@ -342,19 +353,13 @@ superior direito, logo abaixo do link **Sair**.
 
 Ao rolar a página ele acompanha o cabeçalho e, quando este sai da tela, fica
 preso no topo. Um **pontinho vermelho** no ícone avisa que há funções
-desativadas; um **ponto azul** avisa que há uma versão nova da extensão
-(veja [2.3](#cap-2-3)). O ícone fica só na tela principal: **não aparece dentro dos
+desativadas. O ícone fica só na tela principal: **não aparece dentro dos
 popups** (Advogados, Partes, ações rápidas, janelas do Projudi).
 
 **Como abrir e fechar:** clique no ícone. Para fechar, use o **✕**, a tecla
 **Esc** ou clique fora do Menu.
 
 **O que há no Menu:**
-
-**Versão nova disponível** — quando há uma versão nova, uma faixa azul logo
-abaixo do título do Menu mostra o número dela; o botão **Como atualizar**
-abre o aviso com o passo a passo ([2.3](#cap-2-3)). Esse aviso faz parte do
-Menu e não tem chave para desligar.
 
 **0. Chave geral: ativar e desativar a extensão** — logo abaixo do título do
 Menu há uma faixa com uma chave **"Extensão ativada no PROJUDI"**. Verde = extensão funcionando; ao desligar, a faixa fica
@@ -436,7 +441,7 @@ ligar tudo.
 | **Documentos e movimentações** | Pré-visualização e WhatsApp · Envio por e-mail (Outlook) · Destaque de movimentações · Expandir anexos / ocultar sem arquivo | [3.1](#cap-3-1), [5](#cap-5), [3.4](#cap-3-4), [3.3](#cap-3-3) |
 | **Ações rápidas e atalhos** | Ações rápidas e Minhas Preferências · Escolher a movimentação das Ações rápidas · (Des)Habilitar Advogado · Editar Partes/Outros · Alterar Classe/Assuntos · Novo Valor da Causa · Prioridades · Agendar Audiência (preferências) · Alvará Eletrônico · Juntar Documento · Oráculo · Sistemas do CNJ · Nova Remessa · Nova Ordenação | [7](#cap-7), [8](#cap-8) |
 | **Informações do processo** | Réus no cabeçalho · Sequencial do processo principal · Indicador de suspensão ativa · Indicador de monitoração eletrônica · Bloco de anotações | [4](#cap-4) |
-| **Pendências, mesa e listas** | Dispensar juntadas, decursos e cumprimentos · Finalizar conclusão pendente · Ocultar contadores zerados · Filtro por Sequencial no Decurso de Prazo · Processo ao passar o mouse no Decurso de Prazo, nas Juntadas, nas Conclusões, nos Cumprimentos, no Expedir e nos Paralisados · Documento do Juiz ao passar o mouse no Retorno de Conclusão · Analisar e Dispensar decurso na lista · Listas de tarefas · Minhas Preferências na linha (⭐) · Localizador na lista (Projudi) · Listas em uma única página · Processos Paralisados (+90 dias) na tela Início · Totais da Mesa do Escrivão Criminal na Análise de Juntadas · Audiências pendentes e para hoje na Análise de Juntadas · Dias de atraso na Listagem de Audiências · Visual novo da Mesa do Analista · Conclusões por juiz · Totais de juntadas por tipo (cards que filtram a Análise de Juntadas) · Dispensa rápida por tipo na Análise de Juntadas | [6](#cap-6), [9](#cap-9) |
+| **Pendências, mesa e listas** | Dispensar juntadas, decursos e cumprimentos · Finalizar conclusão pendente · Ocultar contadores zerados · Filtro por Sequencial no Decurso de Prazo · Processo ao passar o mouse no Decurso de Prazo, nas Juntadas, nas Conclusões, nos Cumprimentos, no Expedir e nos Paralisados · Documento do Juiz ao passar o mouse no Retorno de Conclusão · Analisar e Dispensar decurso na lista · Listas de tarefas · Minhas Preferências na linha (⭐) · Localizador na lista (Projudi) · Listas em uma única página · Processos Paralisados (+90 dias) na tela Início · Totais da Mesa do Escrivão Criminal na Análise de Juntadas · Quadro Audiências na Análise de Juntadas · Dias de atraso na Listagem de Audiências · Visual novo da Mesa do Analista · Conclusões por juiz · Totais de juntadas por tipo (cards que filtram a Análise de Juntadas) · Dispensa rápida por tipo na Análise de Juntadas | [6](#cap-6), [9](#cap-9) |
 | **Cumprimentos** | RG e CPF nos cumprimentos · Informações nas ordenações BNMP · Endereço da parte e Mandado Regionalizado | [9.5](#cap-9-5), [9.6](#cap-9-6), [9.7](#cap-9-7) |
 
 Botões como **📋 Colar processo**, **🔗 Combos** e **🖍️ Destacar
@@ -3031,9 +3036,10 @@ Atuação / Data**) acompanha o mesmo tom em todas as telas do Projudi.
 - Na aba **Análise de Juntadas**, os totais trazidos da Mesa do Escrivão
   Criminal ([9.15](#cap-9-15)) aparecem no quadro **Da Mesa do Escrivão
   Criminal**, logo depois dos demais quadros de Para Realizar. As
-  **Audiências pendentes** e as **Audiências para hoje**
-  ([9.20](#cap-9-20)) ficam no quadro **Para Realizar**, logo abaixo de
-  Juntadas e Retorno de Conclusão.
+  audiências **pendentes**, **para hoje**, **futuras** e **futuras (réu
+  preso)** ([9.20](#cap-9-20)) ficam num quadro próprio, **Audiências**,
+  logo abaixo do **Para Realizar**, com a borda e o título em cor de
+  destaque.
 - Atalho novo que o Projudi acrescentar na Mesa do Escrivão Criminal
   aparece no quadro **Outros atalhos**; item novo da Análise de Juntadas,
   no quadro **Outros**.
@@ -3341,74 +3347,211 @@ abaixo).
 ---
 
 <a id="cap-9-20"></a>
-### 9.20 Audiências pendentes e para hoje na Análise de Juntadas
+### 9.20 Quadro Audiências na Análise de Juntadas
 
-**Para que serve:** ver, junto com as juntadas e os demais itens do dia:
+**Para que serve:** ver, junto com as juntadas e os demais itens do dia,
+num quadro só das audiências:
 
 - quantas audiências estão **pendentes**: audiências **designadas** cuja
   data já passou e que ainda não foram movimentadas (ainda sem o resultado
   lançado) — e, entre elas, quantas são de **réu preso**, quantas estão
   pendentes **há mais de 30 dias** e qual é a **mais antiga**;
-- quantas audiências estão marcadas **para hoje**.
+- quantas audiências estão marcadas **para hoje**;
+- quantas audiências estão marcadas para os **próximos 7 dias**, e
+  quantas delas são de **réu preso**;
+- quantas audiências **futuras** (de amanhã em diante) ainda não foram
+  movimentadas, quantas delas são de **réu preso** e até quando a pauta
+  já está ocupada;
+- se há audiências marcadas para o **mesmo dia e horário**.
 
-No Projudi, esses números só aparecem abrindo **Audiências → Listagem**,
-marcando **Pendentes** (ou **Para Hoje**) e clicando em **Pesquisar** — e
-o réu preso e o atraso só se veem olhando linha por linha.
+No Projudi, esses números só aparecem abrindo **Audiências → Listagem**
+(Pendentes ou Para Hoje) ou **Audiências → Buscar Pauta** e clicando em
+**Pesquisar** — e o réu preso e o atraso só se veem olhando linha por
+linha, página por página.
 
 **Onde fica:** na **Mesa do Analista Judiciário**, aba **Análise de
-Juntadas**, em duas linhas novas no fim do quadro **Para Realizar**:
-**Audiências pendentes:** e **Audiências para hoje:**.
+Juntadas**, no quadro **Audiências**, logo abaixo do quadro **Para
+Realizar**. Até a versão 36, as audiências pendentes e as de hoje ficavam
+dentro do próprio **Para Realizar**; agora ficam neste quadro.
 
 **Passo a passo:**
 
-1. Abra a aba **Análise de Juntadas**. A extensão faz a contagem sozinha.
-2. Em instantes, no fim do quadro **Para Realizar**, aparecem as linhas
-   que têm **pelo menos uma** audiência (com zero, a linha não aparece):
-   - **Audiências pendentes**: o total e, ao lado (no visual novo da Mesa, logo abaixo), por exemplo
-     **2 com réu preso · 5 há mais de 30 dias · mais antiga: 27/07/2026
-     (108 dias)**. Só o **com réu preso** aparece em vermelho;
-   - **Audiências para hoje**: o total da pauta do dia.
+1. Abra a aba **Análise de Juntadas**. A extensão faz a contagem sozinha;
+   enquanto um número ainda não está pronto, aparecem reticências (**…**)
+   no lugar dele, com a palavra **carregando…**, pequena, logo abaixo;
+   quando o número aparece, o aviso some.
 
-   São os mesmos números que você veria em **Audiências → Listagem**, com
-   **Situação da Audiência: Pendentes** ou **Para Hoje** e **Local da
-   Audiência** na sua vara (o "N registro(s) encontrado(s)" da lista).
+   A partir da segunda vez, os números aparecem **na hora**: a extensão
+   mostra os da última contagem e, no título
+   do quadro, um aviso pequeno, por exemplo **de há 2 h · atualizando…**.
+   Enquanto isso ela conta de novo, troca cada número pelo novo quando fica
+   pronto e o aviso some no fim. Os números de **Pendentes** e **Para
+   hoje** só são aproveitados se forem do mesmo dia. A última contagem é
+   guardada **por atuação**: ao trocar de atuação, os números de uma nunca
+   aparecem na outra.
+
+   Por segurança, essa última contagem **não fica guardada depois que você
+   sai do Projudi**: ela é apagada quando você clica em **Sair**, quando a
+   sessão do Projudi termina (a tela de login aparece de novo), quando a
+   última aba do Projudi é fechada e quando o navegador é fechado. Ela
+   também nunca é gravada no computador: fica só na memória do navegador
+   enquanto você está no Projudi. Ao entrar de novo, a contagem é feita
+   como se fosse a primeira vez.
+2. Em instantes, o quadro **Audiências** mostra os números que têm **pelo
+   menos uma** audiência (com zero, o número não aparece):
+   - **Pendentes**: o total, em vermelho, e, logo abaixo, por exemplo
+     **⚠ 2 com réu preso · a mais atrasada: 35 dias · 5 há mais de 30 dias
+     · mais antiga: 27/07/2026 (108 dias)**. As pendentes de **réu preso**
+     ficam em destaque (em vermelho, com fundo rosado), junto com o atraso
+     da mais atrasada entre elas, porque são as que mais exigem atenção;
+   - **Para hoje**: o total da pauta do dia;
+   - **Próximos 7 dias**: as audiências marcadas de amanhã até daqui a 7
+     dias, com, logo abaixo, quantas são de réu preso (em vermelho) e o
+     **dia mais cheio** (por exemplo, **dia mais cheio: qui 07/01 (9)**,
+     quando há mais de uma audiência no mesmo dia). Ajuda a conferir a
+     tempo intimações, requisições e escoltas;
+   - **Futuras (todas)**: as audiências ainda não movimentadas marcadas de
+     **amanhã em diante**, de processos com réu **preso** e com réu
+     **solto** (todas);
+   - **Futuras (réu preso)**: quantas das futuras são de processo com
+     **réu preso** (número em vermelho);
+   - **⚠ Mesmo dia e horário**: só aparece quando há duas ou mais
+     audiências, de hoje em diante, marcadas para o **mesmo dia e o mesmo
+     horário** (por exemplo, duas às 13:15 de 15/01/2027). Mostra quantas
+     são, em quantos horários e o primeiro deles (por exemplo, **36 · em
+     18 horários · o primeiro: 15/01/2027 13:15**). Pouse o mouse para ver
+     a lista e conferir se houve erro na designação.
+
+   Os nomes dos números ficam em **negrito**. Abaixo de **Futuras
+   (todas)** e de **Futuras (réu preso)**, em letras
+   pequenas, aparecem a data da **última** audiência marcada (a de data mais
+   distante, que fica na última página da busca), com o rótulo **mais
+   antiga** (por exemplo, **mais antiga: 02/12/2027**); quanto falta para
+   ela (por exemplo, **daqui a 11 meses**), o que mostra até quando a pauta
+   já está ocupada; e o **número único** do processo dela.
+   Clique no número para abrir o processo; pouse o mouse na data para ver
+   a hora e o tipo da audiência.
+
+   **Pendentes** e **Para hoje** são os mesmos números que você veria em
+   **Audiências → Listagem**, com **Situação da Audiência: Pendentes** ou
+   **Para Hoje**. **Futuras** vem de **Audiências → Buscar Pauta**, com
+   **Tipo da Audiência: Todas** e **Situação da Audiência: Não
+   Movimentadas**. O total que o Projudi mostra nessa busca ("N
+   registro(s) encontrado(s)") inclui também as pendentes e as de hoje,
+   que já têm número próprio no quadro; por isso **Futuras** mostra só as
+   de amanhã em diante (por exemplo, 591 na busca = 7 pendentes + 3 de
+   hoje + **581 futuras**).
 3. **Pouse o mouse** sobre um número: abre uma janelinha com a lista das
    audiências — processo, data (ou hora, nas de hoje), dias de atraso
    (nas pendentes, em vermelho as de mais de 30 dias), tipo e a marca
-   **Réu preso**. Clique no número de um processo para abri-lo. Tire o
-   mouse para fechar a janelinha.
-4. **Clique** no total para abrir a **Listagem de Audiências** já pesquisada
-   em **Pendentes** (ou **Para Hoje**). Com **Ctrl** apertado, ela abre em
-   outra aba. Para cada audiência pendente, clique em **DESIGNADA** (coluna
-   Situação da Audiência) para lançar o resultado, como de costume.
+   **Réu preso**. As audiências ficam **separadas por dia**, com uma linha
+   como **Sexta-feira, 15/01/2027 — 4 audiências** antes da primeira de
+   cada dia (na lista de hoje, que é de um dia só, não há separação). Na
+   lista das pendentes, as de réu preso ficam com o fundo rosado.
+   A janelinha mostra **10 linhas**; para ver as demais,
+   **role a lista** dentro da janelinha com a rodinha do mouse. Clique no
+   número de um processo para abri-lo. Tire o mouse para fechar a
+   janelinha.
+
+   No alto da janelinha há um **resumo por tipo** (por exemplo, **367
+   Instrução e Julgamento · 152 Preliminar · 10 Depoimento Especial**).
+   Clique numa etiqueta do resumo para ver só as audiências **daquele
+   tipo exato** (por exemplo, **Instrução** não traz as de **Instrução e
+   Julgamento**). Dá para marcar **mais de uma** etiqueta: as marcadas
+   ficam em destaque e a lista mostra os tipos escolhidos. Para desmarcar,
+   clique de novo na etiqueta. Quando a lista tem mais de 10 audiências, há
+   também o campo **Filtrar por número do processo, tipo ou data**: digite
+   parte do número, do tipo ou da **data** e a lista mostra só as que
+   combinam (vale junto com as etiquetas marcadas). A **data** segue o
+   padrão **dd/mm/aaaa**, a partir do começo, e a lista vai sendo filtrada
+   enquanto você digita: **07** mostra as audiências dos dias 07; **07/0**,
+   as de 07/01 a 07/09; **07/01** ou **07/01/2027**, só as desse dia.
+   Escreva sempre o dia e o mês com dois números: **7/1** não acha nada.
+   A hora segue o mesmo jeito (**13:** mostra as das 13 horas; **13:15**,
+   as desse horário). Também vale o dia da semana (**sexta**). Um ou dois
+   números sozinhos são lidos como o dia; para achar um processo, digite
+   três números ou mais do número dele. Dá para juntar mais de uma
+   palavra, por exemplo **preliminar 15/01** ou **15/01 13:15**: a lista
+   mostra só as audiências em que todas aparecem. Enquanto houver um filtro em uso, a janelinha
+   não fecha ao tirar o mouse: para fechá-la, clique fora dela ou aperte
+   **Esc**.
+
+   Para guardar ou imprimir a lista, use os botões no alto da janelinha
+   (vão todas as audiências da lista ou, com o filtro em uso, só as
+   encontradas):
+   - **⬇ Excel**: baixa uma planilha (.xlsx), com processo, data, tipo e
+     réu preso (Sim/Não), pronta para ordenar e filtrar no Excel;
+   - **⬇ PDF**: abre a lista numa página pronta para impressão e, em
+     seguida, a janela de impressão do navegador; em **Destino**, escolha
+     **Salvar como PDF** e clique em **Salvar**. Se nada abrir, permita
+     janelas (pop-ups) para o Projudi no navegador.
+
+   Enquanto a extensão ainda lê as páginas do Projudi, a janelinha aberta
+   **se atualiza sozinha**: ao lado do título aparece **carregando…**
+   (que some quando todas as audiências já estão na lista), o rodapé
+   mostra o andamento (por exemplo,
+   "⏳ Lendo as demais páginas do Projudi… (170 de 581)"), as etiquetas de
+   tipo vão somando e as audiências novas entram na lista, sem precisar
+   tirar o mouse e pousá-lo de novo. As etiquetas e o filtro escolhidos
+   continuam valendo.
+
+   Se o botão for clicado antes de a extensão terminar de ler todas as
+   páginas do Projudi, o arquivo **não sai pela metade**: o botão passa a
+   mostrar **⏳ carregando…**, uma faixa amarela no alto da janelinha
+   avisa quanto já foi lido (por exemplo, "70 de 581") e o arquivo é
+   gerado sozinho, com todas as audiências, assim que a última página
+   chega; a faixa então mostra **✓ Lista completa**. No PDF, a página de
+   impressão já abre na hora, com o aviso de espera, e é preenchida no
+   fim. Valem os filtros escolhidos no momento do clique.
+4. **Clique** no total para abrir a tela do Projudi já pesquisada: a
+   **Listagem de Audiências** em **Pendentes** (ou **Para Hoje**), ou a
+   **Busca de Audiências** em **Não Movimentadas** (nas futuras). Com
+   **Ctrl** apertado, ela abre em outra aba. Para cada audiência pendente,
+   clique em **DESIGNADA** (coluna Situação da Audiência) para lançar o
+   resultado, como de costume.
 
 **Bom saber:**
 
 - Audiências marcadas para hoje ou para datas futuras não entram nas
   **pendentes**: só as que já deveriam ter acontecido e continuam como
   **designadas**.
+- As audiências futuras costumam ocupar **muitas páginas** no Projudi (20
+  por página). O número de **Futuras** aparece logo; o de **Futuras (réu
+  preso)** fica com reticências (**…**) até a extensão ler todas as
+  páginas, o que pode levar alguns segundos. Ao terminar, o número de
+  **Futuras** é conferido data por data. Você pode continuar trabalhando
+  enquanto isso.
+- Para contar tudo de novo sem recarregar a página (por exemplo, depois
+  de lançar o resultado de uma audiência pendente), clique no botão **↻**
+  no canto do título do quadro. Enquanto conta, ele fica girando e não
+  pode ser clicado.
 - Os números são **sempre atualizados**: a extensão conta de novo **toda
   vez** que a aba **Análise de Juntadas** é aberta ou atualizada — ao
   clicar na aba, ao recarregar a página (F5), ao voltar para ela pelo botão
   **Voltar** do navegador (por exemplo, depois de abrir a Listagem de
-  Audiências) e ao **trocar de atuação**. Nada é guardado de uma vez para
-  outra: os números são sempre os de agora, na atuação em que você está.
+  Audiências) e ao **trocar de atuação**. A última contagem guardada só
+  serve para mostrar os números logo, com o aviso **atualizando…**; ela
+  é trocada pela nova assim que fica pronta. Se você clicar em **⬇ Excel**
+  ou **⬇ PDF** enquanto o aviso aparece, o arquivo espera a contagem nova,
+  para sair com a lista de agora.
 - Para contar o réu preso e achar a mais antiga, a extensão lê **todas as
-  páginas** da Listagem. Se o Projudi não deixar passar de página, ela usa
-  as audiências da primeira página e avisa ao lado do total (por exemplo,
-  **nas 20 primeiras**); a janelinha também avisa quantas está mostrando.
-- Cada linha só aparece quando o total é **maior que zero**: sem
-  audiências pendentes (ou sem audiências para hoje), a linha
-  correspondente não aparece, com ou sem **Ocultar contadores zerados**.
-  Se depois surgir alguma, a linha volta na próxima vez que a aba for
-  aberta ou atualizada.
-- No **Visual novo da Mesa do Analista** ([9.16](#cap-9-16)), as duas
-  linhas ficam no quadro **Para Realizar**, junto de Juntadas e Retorno de
-  Conclusão.
+  páginas** das pesquisas. Se o Projudi não deixar passar de página, ela
+  usa as audiências que conseguiu ler e avisa abaixo do total (por
+  exemplo, **nas 20 primeiras**).
+- Cada número só aparece quando o total é **maior que zero**, com ou sem
+  **Ocultar contadores zerados**. Sem nenhuma audiência, o quadro avisa
+  que não há audiências. O **⚠ Mesmo dia e horário** só aparece quando há
+  pelo menos um caso.
+- No **Visual novo da Mesa do Analista** ([9.16](#cap-9-16)), o quadro
+  **Audiências** fica na coluna da esquerda, abaixo do **Para Realizar**,
+  com borda, título e números em tom **âmbar** de destaque (como o
+  vermelho do **Com Urgência**, mas em outra cor). Linhas finas separam os
+  três grupos: **Pendentes** e **Para hoje**; **Próximos 7 dias**; e as
+  **Futuras**.
 - Se o Projudi não responder, aparece **não disponível** no lugar do
   número; basta voltar à aba mais tarde.
-- Para ligar ou desligar, use **Audiências pendentes e para hoje na
-  Análise de Juntadas** no Menu da extensão ([2.6](#cap-2-6)).
+- Para ligar ou desligar, use **Quadro Audiências na Análise de
+  Juntadas** no Menu da extensão ([2.6](#cap-2-6)).
 
 ---
 
@@ -3497,7 +3640,7 @@ telas abertas a partir daí voltam a funcionar.
 | Numa lista reunida em uma única página, o **+** abre vazio, sem os arquivos, ou mostra "Não foi possível trazer os arquivos: o registro não está mais na página…" | Corrigido nas versões 10 e 11: atualize a extensão ([2.3](#cap-2-3)). Ao clicar no **+**, deve aparecer **Carregando os arquivos…** e, em seguida, os arquivos. Se aparecer **Não foi possível trazer os arquivos**, clique no **+** de novo ou recarregue a lista (F5) ([9.13](#cap-9-13)) |
 | Numa das listas reunidas em uma única página (Juntadas, Conclusões, Mandados, Intimações, Multas FUPEN, Juiz das Garantias) aparece "Não foi possível trazer as páginas seguintes" | A sessão do Projudi pode ter expirado ou a conexão falhou: recarregue a lista (F5). Enquanto isso, a navegação de páginas do Projudi continua funcionando ([9.13](#cap-9-13)) |
 | A Mesa do Analista está com o visual novo e eu prefiro a tela original | Desligue **Visual novo da Mesa do Analista** no Menu (ícone da balança) e recarregue a página (F5) ([9.16](#cap-9-16)) |
-| Atualizei a extensão e nada mudou | Clique em ↻ no card da extensão em `chrome://extensions` e depois recarregue as páginas ([2.3](#cap-2-3)) |
+| Atualizei a extensão e nada mudou | Recarregue (**F5**) as páginas do Projudi abertas. Se a extensão foi instalada a partir de uma pasta, ela não recebe as atualizações da loja: instale-a pela Chrome Web Store ([2.3](#cap-2-3)) |
 | A barra de botões cobre algo da tela | Arraste **↕ Mover** ou clique em **Ocultar** ([2.4](#cap-2-4)) |
 | O painel de ações diz para abrir a aba Movimentações | Abra a aba **Movimentações** do processo e tente de novo ([7.1](#cap-7-1)) |
 | "A movimentação … marcada não leva à ação" | Marque outro evento na aba Movimentações (um despacho/decisão costuma funcionar) ou desmarque a caixinha ([7.7](#cap-7-7)) |
@@ -3537,13 +3680,13 @@ está em [COMO-ATUALIZAR.md](COMO-ATUALIZAR.md)).
 
 | Versão | Data | Alterações no manual |
 |---|---|---|
-| 35 (edição Chrome Web Store) | 23/11/2026 | Edição para a Chrome Web Store, igual à versão 35, com as mesmas diferenças da edição 20: instalação pela loja (2.1) e atualização automática pela loja, sem o aviso de versão nova nem o download do GitHub (2.3), capa com a linha **Edição** e nada do SEEU (sem o card **SEEU** ao lado da balança). Sem vídeo novo. |
+| 37 (edição Chrome Web Store) | 17/12/2026 | Edição para a Chrome Web Store, igual à versão 37, sem nada do SEEU: sem o card **SEEU** ao lado da balança (1.3, 2.4 e 8.7) e sem o aviso sobre preferências de advogados gravadas no SEEU (8.3); capa com a linha **Edição**. Sem vídeo novo. |
+| 37 | 17/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo (etiquetas que filtram pelo tipo exato, uma ou várias de uma vez), campo para filtrar por número, tipo ou data e botões **⬇ Excel** (planilha .xlsx) e **⬇ PDF** (página para salvar em PDF), que, clicados antes de a lista terminar de carregar, mostram "⏳ carregando…" com o andamento e só geram o arquivo quando todas as audiências chegam; a janelinha aberta se atualiza sozinha enquanto as páginas chegam, com "carregando…" ao lado do título e o andamento no rodapé; o número "Futuras" passa a se chamar **Futuras (todas)** e os nomes dos números ficam em negrito; no visual novo, linhas finas separam os três grupos do quadro; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. Os números da última contagem (guardada por atuação, só enquanto a pessoa está no Projudi: apagada ao clicar em Sair, ao voltar à tela de login, ao fechar a última aba do Projudi ou o navegador) aparecem na hora, com o aviso "atualizando…" no título até a contagem nova terminar; destaque das pendentes de réu preso, com o atraso da mais atrasada; "dia mais cheio" nos próximos 7 dias; novo número **⚠ Mesmo dia e horário** (só quando há audiências no mesmo dia e horário); lista da janelinha separada por dia. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
+| 36 | 17/12/2026 | Atualização da extensão (2.3) e Menu (2.6): a extensão deixou de procurar versões novas no GitHub e de mostrar o aviso **🆕 Há novidades na extensão!**, o ponto azul no ícone da balança e a faixa **"Versão nova disponível"**. As atualizações passam a ser feitas só pela Chrome Web Store, que atualiza a extensão sozinha. Ao atualizar, a extensão apaga o aviso que versões antigas tinham guardado. Instalação (2.1): a forma indicada passa a ser a Chrome Web Store; a pasta da extensão passou a se chamar **extensao-projudi**. |
 | 35 | 23/11/2026 | Sem alteração de texto; corrigido um erro em que a extensão podia repetir, sem o usuário perceber, o envio de uma comunicação feita pela aba **Vínculos** (botão **Enviar Comunicacao**), gerando a mesma comunicação várias vezes no processo de destino, como já tinha acontecido com o arquivamento. Depois do envio, o Projudi mostra a tela do processo no endereço da própria ação; os quadros de **Monitoração eletrônica** e de **Suspensão** do cabeçalho podiam, ao procurar seus dados, abrir em segundo plano esse mesmo endereço, o que enviava a comunicação de novo. Agora eles ignoram esses links, e a extensão inteira passou a recusar abrir em segundo plano o endereço de uma ação que acabou de ser feita. |
 | 34 | 17/11/2026 | Atalho **…** antes da primeira linha de cada evento válido (7.7): ao passar o mouse, clicar ou usar o teclado, mostra grupos de ações, preferências e combos. Clicar em uma opção seleciona o evento como referência e abre o painel junto dele. |
-| 33 (edição Chrome Web Store) | 13/11/2026 | Edição para a Chrome Web Store, igual à versão 33, com as mesmas diferenças da edição 20: instalação pela loja (2.1) e atualização automática pela loja, sem o aviso de versão nova nem o download do GitHub (2.3), capa com a linha **Edição** e nada do SEEU (sem o card **SEEU** ao lado da balança). Sem vídeo novo. |
 | 33 | 13/11/2026 | Corrigido (seção 9.15): clicar no número das **Prescrições vencidas** abrindo em outra aba (Ctrl+clique ou botão do meio do mouse) mostrava a tela **Prescrições de processos ativos** sem as caixas marcadas, com um total diferente do quadro. Agora essa tela já vem com **Somente sem sentença anotada** e **Agrupar por processo** marcados e pesquisada, com o mesmo total do quadro. Passo 3 ajustado. Sem vídeo novo. |
 | 32 | 13/11/2026 | Seção 9.15 **Totais da Mesa do Escrivão Criminal na Análise de Juntadas**: nova linha **Processos com apreensões sem registro no SNGB**, com o total de bens do relatório de mesmo nome (Relatórios/Estatísticas → Relatórios Dinâmicos), gerado pela extensão como Arquivo CSV; clicar no número abre a tela do relatório, para escolher o formato e gerá-lo. Cada linha só aparece quando o total é maior que zero. Os quatro totais passam a ser contados de novo toda vez que a aba Análise de Juntadas é aberta ou atualizada (antes ficavam guardados por 5 minutos). Vídeo V72 regravado (não citado no manual). |
-| 31 (edição Chrome Web Store) | 12/11/2026 | Edição para a Chrome Web Store, igual à versão 31, com as mesmas diferenças da edição 20: instalação pela loja (2.1) e atualização automática pela loja, sem o aviso de versão nova nem o download do GitHub (2.3), capa com a linha **Edição** e nada do SEEU (sem o card **SEEU** ao lado da balança). Sem vídeo novo. |
 | 31 | 12/11/2026 | Corrigido (9.17): o clique no **total** do card (ou no nome do juiz, num tipo ou numa etiqueta) às vezes não filtrava a lista, quando o quadro era atualizado no meio do clique (por exemplo, enquanto as outras páginas da lista ainda chegavam). Agora o filtro age já ao apertar o botão do mouse. Ao passar o mouse, o total fica sublinhado, para mostrar que é clicável. Passo 2 ajustado. Sem vídeo novo (o que aparece na tela não mudou). |
 | 30 | 12/11/2026 | Corrigido (seção 9.18, Totais de juntadas por tipo): o clique no card passa a valer sobre a linha **Situação** — marca **Todos** e lista sempre todas as juntadas do tipo, o mesmo número do card, mesmo com **Urgente** ou **Conclusos** marcado ou depois de abrir as juntadas urgentes pela Mesa. Corrigida também a leitura do tipo quando o Projudi mostra uma descrição abaixo dele na coluna **Tipo de Documento**. |
 | 29 | 12/11/2026 | Conclusões por juiz (9.17): as etiquetas de tipo do alto do quadro (ex.: **SENTENÇA · 60**, **DECISÃO · 50**) também filtram: clicar numa mostra na tabela todas as conclusões daquele tipo, de todos os juízes; clicar de novo ou em Mostrar todas volta a lista inteira. Novo passo 4 (os seguintes foram renumerados). Vídeo V74 regravado (não citado no manual). |
@@ -3552,12 +3695,9 @@ está em [COMO-ATUALIZAR.md](COMO-ATUALIZAR.md)).
 | 26 | 12/11/2026 | Nova seção **9.18 Totais de juntadas por tipo na Análise de Juntadas**: cards pequenos e coloridos com o total e a porcentagem de cada tipo da lista **Tipo Movimento** acima da lista (só tipos com total maior que zero; por padrão, os 10 maiores, numa linha só); em **⚙ Personalizar**, escolha quantos cards e quais tipos aparecem por padrão (fica salvo), e os demais ficam em **+ N tipos**; clicar num card deixa na lista só as juntadas daquele tipo, e **Mostrar todas** volta à lista inteira. As cores seguem o tom do Visual novo da Mesa (padrão: Projudi original). Incluída também na tabela de 2.6. |
 | 25 | 12/11/2026 | Nova seção **9.17 Conclusões por juiz**: na lista Conclusões, acima da tabela, um card para cada juiz (coluna Responsável), em ordem crescente do total (do que tem menos conclusões para o que tem mais), só para juízes com total maior que zero (com a lista vazia, os cards não aparecem), com o total de conclusões dele e, dentro do card, o total e a porcentagem de cada tipo de conclusão; cards compactos, sempre numa linha só (com muitos juízes, a linha rola para o lado), com uma cor fixa para cada juiz; no pé do card, etiquetas no formato do card (como as etiquetas de tipo do alto e os botões Mostrar todas e Copiar resumo), em dois tons de vermelho, com as conclusões há mais de 120 dias e as de réu preso (com o símbolo do Projudi), explicadas ao pousar o mouse; clicar no juiz, num tipo ou numa etiqueta mostra na tabela só aquelas conclusões, e esse filtro fica guardado até clicar em Mostrar todas; botão Copiar resumo, que copia os totais em texto; as cores do quadro acompanham a cor do Visual novo da Mesa do Analista (9.16), com cores vivas quando ele está desligado. Nova linha em 10.1 (filtro guardado). Incluída também na tabela de 2.6. |
 | 24 | 12/11/2026 | Sistemas do CNJ (8.7): os cards dos sistemas deixam de aparecer nas telas de **Análise de Juntadas**, **Conclusões** e **Feitos Ativos Com Réu Preso**, onde surgiam por engano por causa dos números de processo da lista. Continuam só na tela principal de um processo aberto. |
-| 23 (edição Chrome Web Store) | 11/11/2026 | Edição para a Chrome Web Store, igual à versão 23, com as mesmas diferenças da edição 20: instalação pela loja (2.1) e atualização automática pela loja, sem o aviso de versão nova nem o download do GitHub (2.3), capa com a linha **Edição** e nada do SEEU (sem o card **SEEU** ao lado da balança). Sem vídeo novo. |
 | 23 | 11/11/2026 | Visual novo da Mesa do Analista (9.16): novo tom **Projudi original**, com as cores do tema do próprio Projudi (creme esverdeado, verde-oliva, quadros num creme bem claro, laranja nos dados do usuário e vermelho puro nos urgentes), que passa a ser o **padrão** (antes, Oliva fosco). Quem já tinha escolhido um tom continua com ele. Ajustados 2.6 (Cor do visual da Mesa do Analista) e 9.16 (Escolher a cor). Vídeo V73 regravado (não citado no manual). |
 | 22 | 11/11/2026 | Corrigido (seção 9.15): a linha **Prescrições vencidas** da Análise de Juntadas continuava em **não disponível**: o link **Vencidas** do quadro Prescrições não vem na página da aba Mesa do Escrivão Criminal quando ela é aberta sem ser mostrada, e o endereço desse link muda a cada vez que se entra no Projudi. Agora, se não achar o link, a extensão abre a aba Mesa do Escrivão Criminal sem mostrá-la e clica em **Vencidas**, como a pessoa faria. Novo item no Bom saber. Sem vídeo novo (a tela não mudou). |
-| 21 (edição Chrome Web Store) | 10/11/2026 | Edição para a Chrome Web Store, igual à versão 21, com as mesmas diferenças da edição 20: instalação pela loja (2.1) e atualização automática pela loja, sem o aviso de versão nova nem o download do GitHub (2.3); capa com a linha **Edição**; sem nada do SEEU (1.3, 2.4 e 8.7). Sem vídeo novo. |
 | 21 | 10/11/2026 | Corrigido (seção 9.14): ao trocar de atuação, a linha **Processos Paralisados (+90 dias)** continuava mostrando os números da atuação anterior (os totais ficavam guardados por 5 minutos). Agora a contagem é refeita toda vez que a tela Início é aberta ou recarregada, inclusive na troca de atuação. Bom saber da 9.14 atualizado. Sem vídeo novo (a tela não mudou). |
-| 20 (edição Chrome Web Store) | 10/11/2026 | Edição para a Chrome Web Store, igual à versão 20, exceto: instalação pela loja (2.1) e atualização automática pela loja, sem o aviso de versão nova nem o download do GitHub (2.3); capa com a linha **Edição**. Sem o card **SEEU** ao lado da balança (1.3, 2.4 e 8.7): a edição não tem nada do SEEU. Sem vídeo novo. |
 | 20 | 09/11/2026 | Sem alteração de texto nas seções; nova descrição da extensão na lista de extensões do navegador (`chrome://extensions`): "Ações rápidas, preferências e combos no Projudi; íntegra dos documentos ao passar o mouse e envio por WhatsApp Web e Outlook.". Sem vídeo novo (a descrição não aparece nos vídeos). |
 | 19 | 09/11/2026 | A extensão passa a se chamar **Assistente Projudi – Ações Rápidas e Pré-visualização** (antes, **Olirum**): título do manual, item 6 da seção 2.1 (nome na lista de extensões) e 4.5 (assunto padrão do lembrete criado pelo post-it: "Anotação compartilhada - Abra ou instale a extensão Assistente Projudi"). O aviso de versão nova (2.3) e as páginas do Manual e dos Termos de Uso mostram o nome novo. Vídeos V01, V34 e V48 regravados e guardados em `videos-do-manual/` (não citados no manual). |
 | 18 | 09/11/2026 | **A extensão passa a funcionar só no Projudi.** Retiradas todas as funções do SEEU (a extensão não aparece mais no SEEU nem no SEEU de treino): o Menu não tem mais as abas PROJUDI/SEEU nem o **Copiar para o…** (2.6); saíram as seções **Localizador (só no SEEU)** e **Localizador na lista de juntadas e de conclusões (só no SEEU)** e a seção **Convivência com o AzFlow**, o que renumerou as seções 8.9 a 8.12 (agora 8.8 a 8.11), 9.13 a 9.17 (agora 9.12 a 9.16) e 10.3 (agora 10.2). Tirados também os trechos "No SEEU" das seções 1.3, 1.4, 2.2 a 2.6, 3.1, 5, 6, 7.1 a 7.8, 8.3, 8.7, 9.3, 9.4, 9.5, 9.8, 9.9, 9.10, 9.12, 10 e 11. O card **SEEU** ao lado da balança continua abrindo o SEEU a partir do Projudi (8.7). Preferências gravadas no SEEU não aparecem no Projudi. As funções do SEEU ficam guardadas no repositório (branch **backup-seeu-versao-17**), para recuperar se for preciso. Vídeos V40, V41 e V57 (SEEU) retirados de `videos-do-manual/` e guardados na mesma branch. |

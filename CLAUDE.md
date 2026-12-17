@@ -20,17 +20,17 @@ sobe quando há uma mesclagem nova na `principal`. Enquanto uma branch está
 sendo criada, sem mesclar, ela usa **a versão da `principal` + 1** (ex.:
 `principal` na 23 → a branch usa a 24) e **mantém esse número**, por mais
 correções e ajustes que se façam nela. Antes de mudar `version`, confira a
-versão da `principal` (`git show origin/principal:extensao-preview-documentos/manifest.json`):
+versão da `principal` (`git show origin/principal:extensao-projudi/manifest.json`):
 se a branch já estiver nela + 1, não mude. Se a `principal` avançar antes
 da mesclagem (outra branch mesclada), a branch passa a usar a nova versão
 da `principal` + 1.
 
 ## Manual da extensão (obrigatório a cada versão)
 
-Toda mudança que altera `version` em `extensao-preview-documentos/manifest.json`
+Toda mudança que altera `version` em `extensao-projudi/manifest.json`
 (função nova, mudança de comportamento ou correção de erro) deve atualizar,
-**no mesmo commit/PR**, o manual em `extensao-preview-documentos/manual/MANUAL.md`, seguindo
-`extensao-preview-documentos/manual/COMO-ATUALIZAR.md`:
+**no mesmo commit/PR**, o manual em `extensao-projudi/manual/MANUAL.md`, seguindo
+`extensao-projudi/manual/COMO-ATUALIZAR.md`:
 
 Na mesma branch (sem mesclar), cada correção nova continua na mesma versão
 (veja "Uma versão por mesclagem"): atualize a capa (data), o texto e a
@@ -44,8 +44,8 @@ Na mesma branch (sem mesclar), cada correção nova continua na mesma versão
    (decisão do usuário) os vídeos **continuam sendo gravados**, mas ficam
    fora da extensão e **não são citados no manual**, para uso futuro;
 4. linha nova no Anexo A (histórico);
-5. `node extensao-preview-documentos/manual/verificar-manual.mjs --corrigir` e depois
-   `node extensao-preview-documentos/manual/verificar-manual.mjs` até sair "Manual OK" (não há CI
+5. `node extensao-projudi/manual/verificar-manual.mjs --corrigir` e depois
+   `node extensao-projudi/manual/verificar-manual.mjs` até sair "Manual OK" (não há CI
    automático: a verificação é feita à mão antes do commit).
 
 O manual fica dentro da extensão porque o botão **📖 Manual do Usuário** do
@@ -71,3 +71,23 @@ listas), a extensão pergunta se deve dispensar as juntadas/decursos ou
 finalizar a conclusão pendentes, e faz isso pelos mesmos recursos dos botões
 do quadro Pendências (ver `executarComPendencias` em `src/quickActions.js`
 e a REGRA no início de `src/preferenciasNaLinha.js`).
+
+## Pacote para a Chrome Web Store (versão 36)
+
+Desde a versão 36 (decisão do usuário) a extensão é atualizada **só pela
+Chrome Web Store** e fica na pasta **`extensao-projudi`**. Para gerar o
+pacote (.zip) da loja:
+
+1. Gere **sempre** com o script, na raiz:
+   `node empacotar-chrome.mjs --loja <última versão enviada à loja>`
+   (pergunte ao usuário qual foi, se não souber). Ele cria
+   `pacotes/assistente-projudi-chrome-vNN.zip` só com o que a extensão usa
+   e recusa versão inválida ou que não seja maior que a da loja.
+2. **Nunca** compacte a pasta `extensao-preview-documentos`: ela tem só um
+   `manifest.json` com a versão **"0"**, que cala o aviso de versão nova das
+   cópias antigas (instaladas por pasta). Não mude esse "0", não acrescente
+   campos e não apague a pasta (veja o `LEIA-ME.md` dela).
+3. Entregue o .zip ao usuário; a pasta `pacotes/` não vai para o Git.
+
+Não recrie a verificação de versão nova pelo GitHub nem o download do .zip
+da `principal` sem pedido do usuário.

@@ -1092,86 +1092,65 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   return true;
 });
 
-// Aviso de versão nova (src/menuExtensao.js mostra o aviso na tela).
-// A extensão é instalada "sem compactação", a partir de uma pasta, então o
-// navegador não a atualiza sozinho. Por isso, ao iniciar o navegador, ao
-// instalar/recarregar a extensão e a cada 6 horas, lemos o manifest.json
-// publicado no branch "principal" do repositório (público) e, se a versão
-// dele for maior que a instalada, gravamos { versao, verificadoEm } em
-// chrome.storage.local (pdpNovaVersao). Sem rede ou com erro, nada muda.
-const NOVA_VERSAO_REPO = 'muriloguedes82/PROJUDI_FUNCIONALIDADES';
-const NOVA_VERSAO_BRANCH = 'principal';
-const NOVA_VERSAO_MANIFEST = `https://raw.githubusercontent.com/${NOVA_VERSAO_REPO}/${NOVA_VERSAO_BRANCH}/extensao-preview-documentos/manifest.json`;
-const NOVA_VERSAO_ZIP = `https://github.com/${NOVA_VERSAO_REPO}/archive/refs/heads/${NOVA_VERSAO_BRANCH}.zip`;
-const NOVA_VERSAO_CHAVE = 'pdpNovaVersao';
-const ALARME_NOVA_VERSAO = 'pdpVerificarNovaVersao';
-// Edição Chrome Web Store: a própria loja atualiza a extensão; não há
-// aviso de versão nova nem download do .zip do GitHub.
-const NOVA_VERSAO_DESLIGADA = true;
+// Aviso de versão nova: retirado na versão 36 (decisão do usuário). A
+// extensão é atualizada só pela Chrome Web Store, que faz isso sozinha. Aqui
+// só apagamos o que versões antigas deixaram: o alarme da verificação e o
+// aviso gravado (pdpNovaVersao / pdpNovaVersaoAdiada).
+function limparAvisoNovaVersao() {
+  chrome.alarms.clear('pdpVerificarNovaVersao').catch(() => {});
+  chrome.storage.local.remove(['pdpNovaVersao', 'pdpNovaVersaoAdiada']).catch(() => {});
+}
+chrome.runtime.onInstalled.addListener(limparAvisoNovaVersao);
+chrome.runtime.onStartup.addListener(limparAvisoNovaVersao);
+limparAvisoNovaVersao();
 
-// > 0 se a for maior que b ("2.24.0" x "2.23.4").
-function compararVersoes(a, b) {
-  const pa = String(a).split('.').map(Number);
-  const pb = String(b).split('.').map(Number);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const d = (pa[i] || 0) - (pb[i] || 0);
-    if (d) return d;
-  }
-  return 0;
+// ---------------------------------------------------------------------------
+// Quadro Audiências (audienciasPendentes.js): última contagem, para mostrar
+// os números na hora. Por segurança (pedido do usuário), fica só em
+// chrome.storage.session (em memória, nunca gravada em disco; some ao fechar
+// o navegador) e é apagada quando a pessoa sai do Projudi: clique em "Sair",
+// tela de login (sessão encerrada ou expirada) ou fechamento da última aba
+// do Projudi. Depois disso, a contagem é feita como se fosse a primeira vez.
+// O storage.session não é aberto aos content scripts (ali fica também o
+// token do Outlook): eles pedem por mensagem, e só de páginas do Projudi.
+const AUD_MEMORIA_PREFIXO = "pdpAudienciasUltimaContagem:";
+const AUD_PROJUDI = /^https:\/\/projudi[^./]*\.tjpr\.jus\.br\//;
+
+async function limparMemoriaAudiencias(motivo) {
+	const tudo = await chrome.storage.session.get(null);
+	const chaves = Object.keys(tudo).filter((k) => k.startsWith(AUD_MEMORIA_PREFIXO));
+	if (chaves.length) {
+		await chrome.storage.session.remove(chaves);
+		console.info(LOG_PREFIX, "Audiências: última contagem apagada (" + motivo + ")");
+	}
 }
 
-async function verificarNovaVersao() {
-  if (NOVA_VERSAO_DESLIGADA) { await chrome.storage.local.remove(NOVA_VERSAO_CHAVE); return; }
-  try {
-    const resp = await fetch(NOVA_VERSAO_MANIFEST, { cache: 'no-store', credentials: 'omit' });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const versao = String((await resp.json()).version || '');
-    if (!/^\d+(\.\d+){0,3}$/.test(versao)) throw new Error('versão inválida: ' + versao);
-    if (compararVersoes(versao, chrome.runtime.getManifest().version) > 0) {
-      await chrome.storage.local.set({ [NOVA_VERSAO_CHAVE]: { versao, verificadoEm: Date.now() } });
-    } else {
-      await chrome.storage.local.remove(NOVA_VERSAO_CHAVE);
-    }
-  } catch (error) {
-    console.info(LOG_PREFIX, 'verificação de versão nova não concluída:', error.message || error);
-  }
+async function conferirAbasDoProjudi() {
+	const abas = await chrome.tabs.query({});
+	if (!abas.some((t) => AUD_PROJUDI.test(t.url || t.pendingUrl || ""))) await limparMemoriaAudiencias("nenhuma aba do Projudi aberta");
 }
 
-chrome.runtime.onStartup.addListener(verificarNovaVersao);
-chrome.runtime.onInstalled.addListener(function () {
-  verificarNovaVersao();
-  chrome.alarms.create(ALARME_NOVA_VERSAO, { periodInMinutes: 360 });
-});
-chrome.alarms.onAlarm.addListener(function (alarm) {
-  if (alarm.name === ALARME_NOVA_VERSAO) verificarNovaVersao();
-});
-chrome.alarms.get(ALARME_NOVA_VERSAO).then(function (a) {
-  if (!a) chrome.alarms.create(ALARME_NOVA_VERSAO, { periodInMinutes: 360 });
+chrome.tabs.onRemoved.addListener(() => { conferirAbasDoProjudi().catch(() => {}); });
+chrome.tabs.onUpdated.addListener((_id, info) => { if (info.url) conferirAbasDoProjudi().catch(() => {}); });
+// Versões de teste desta função guardavam a contagem no storage.local
+// (em disco): apaga o que tiver ficado.
+chrome.runtime.onInstalled.addListener(() => {
+	chrome.storage.local.get(null).then((tudo) => {
+		const velhas = Object.keys(tudo).filter((k) => k.startsWith(AUD_MEMORIA_PREFIXO));
+		if (velhas.length) chrome.storage.local.remove(velhas);
+	}).catch(() => {});
 });
 
-// Botões do aviso de versão nova: baixar o .zip do branch "principal",
-// abrir chrome://extensions (o content script não pode abrir) e recarregar a
-// extensão depois que o usuário copiou os arquivos novos para a pasta dela.
-chrome.runtime.onMessage.addListener((message, _sender, reply) => {
-  if (message?.source !== 'projudi-preview' || message.type !== 'nova-versao') return false;
-  if (NOVA_VERSAO_DESLIGADA && message.acao === 'baixar') { reply({ ok: false, error: 'Atualizações chegam pela Chrome Web Store.' }); return false; }
-  if (message.acao === 'baixar') {
-    chrome.downloads.download({ url: NOVA_VERSAO_ZIP, saveAs: false })
-      .then(() => reply({ ok: true }))
-      .catch(error => reply({ ok: false, error: String(error.message || error) }));
-    return true;
-  }
-  if (message.acao === 'extensoes') {
-    chrome.tabs.create({ url: 'chrome://extensions/?id=' + chrome.runtime.id, active: true })
-      .then(() => reply({ ok: true }))
-      .catch(error => reply({ ok: false, error: String(error.message || error) }));
-    return true;
-  }
-  if (message.acao === 'recarregar') {
-    reply({ ok: true });
-    setTimeout(() => chrome.runtime.reload(), 100);
-    return false;
-  }
-  reply({ ok: false, error: 'Ação desconhecida.' });
-  return false;
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+	if (!message || typeof message.type !== "string" || !message.type.startsWith("AUD_MEMORIA_")) return;
+	if (sender.id !== chrome.runtime.id || !AUD_PROJUDI.test(String(sender.url || ""))) return false;
+	const chave = String(message.chave || "");
+	if (message.type !== "AUD_MEMORIA_LIMPAR" && !chave.startsWith(AUD_MEMORIA_PREFIXO)) return false;
+	let tarefa;
+	if (message.type === "AUD_MEMORIA_LER") tarefa = chrome.storage.session.get(chave).then((d) => d[chave] || null);
+	else if (message.type === "AUD_MEMORIA_GRAVAR") tarefa = chrome.storage.session.set({ [chave]: message.valor }).then(() => true);
+	else if (message.type === "AUD_MEMORIA_LIMPAR") tarefa = limparMemoriaAudiencias(String(message.motivo || "saída do Projudi")).then(() => true);
+	else return false;
+	tarefa.then((r) => reply({ ok: true, valor: r })).catch((e) => reply({ ok: false, erro: e.message }));
+	return true;
 });

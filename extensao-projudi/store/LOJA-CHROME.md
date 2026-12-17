@@ -2,25 +2,27 @@
 
 Esta branch (`claude/elegant-hopper-tvyp0w`) é a edição da extensão para a
 Chrome Web Store. Desde a versão 20 ela é **a branch `principal` mais os
-ajustes abaixo**: para gerar um pacote novo, traga a `principal` para cá
+ajustes abaixo** (desde a 37, na pasta `extensao-projudi`): para gerar um pacote novo, traga a `principal` para cá
 (sem alterar a `principal`), reaplique estes ajustes e gere o .zip.
 
 ## O que difere da `principal`
 
-- `src/background.js`: aviso de versão nova desligado
-  (`NOVA_VERSAO_DESLIGADA`): a loja atualiza a extensão sozinha e não
-  aceita extensões que baixam a própria atualização de outro lugar.
-- `manifest.json`: saem as permissões de `raw.githubusercontent.com` (aviso
-  de versão nova), `*.amazonaws.com` (armazenamento usado pelo SEEU) e
-  `seeu.pje.jus.br` (card SEEU).
+Desde a versão 36 a própria `principal` é atualizada só pela loja (sem o
+aviso de versão nova e sem a permissão de `raw.githubusercontent.com`), e
+desde a 37 a extensão fica na pasta `extensao-projudi`. Nesta branch sobram
+estas diferenças:
+
+- `manifest.json`: saem as permissões de `seeu.pje.jus.br` (card SEEU) e
+  `*.amazonaws.com` (armazenamento usado pelo SEEU).
 - Nada do SEEU: sai o card **SEEU** ao lado da balança
   (`src/sistemasCnjLista.js`), a regra que o abria em popup
   (`rules/sistemasCnj.json`) e o SEEU dos textos do Menu
   (`src/funcionalidades.js`), dos Termos de Uso e do manual (1.3, 2.4, 8.3
   e 8.7).
-- Manual: capa (linha **Edição**), 2.1 (instalação pela loja), 2.3
-  (atualização automática) e linha "(edição Chrome Web Store)" no Anexo A.
-- Pasta `store/`: ficha, política de privacidade e imagens da loja.
+- Manual: capa (linha **Edição**) e linha "(edição Chrome Web Store)" no
+  Anexo A.
+- Pasta `extensao-projudi/store/`: ficha, política de privacidade, imagens da
+  loja e o gerador do pacote do Firefox (`store/firefox/`).
 
 ## Histórico de envios
 
@@ -28,6 +30,7 @@ ajustes abaixo**: para gerar um pacote novo, traga a `principal` para cá
 |---|---|---|
 | 17 | 09/11/2026 | Recusada por "spam de palavra-chave" (lista de nomes de sistemas na descrição) |
 | 20 | 10/11/2026 | Pacote gerado a partir da `principal` 20, com a descrição sem listas de nomes |
+| 37 | 17/12/2026 | Pacote gerado com `empacotar-chrome.mjs` a partir da `principal` 37 (pasta `extensao-projudi`) |
 | 21 | 10/11/2026 | Atualizada a partir da `principal` 21 (Paralisados +90 dias recontados a cada abertura da tela Início) |
 
 ## Ficha da loja (sugestão)
@@ -127,17 +130,17 @@ cobre as buscas mais comuns de quem procura essas funções.
 
 ## Gerar o pacote (.zip) para enviar à loja
 
-Na raiz do repositório:
+Desde a versão 37 a extensão fica na pasta `extensao-projudi` (a pasta
+`extensao-preview-documentos` tem só um `manifest.json` com a versão "0" e
+nunca entra no pacote). Na raiz do repositório, use o script da `principal`:
 
 ```bash
-cd extensao-preview-documentos && zip -r ../assistente-projudi-webstore.zip . -x "*.md" "_metadata/*" "desempenho/*" "store/*" "manual/*.mjs" "manual/MANUAL.pdf" "RECONSTRUCAO-CHROME-2.9.9.txt" "icones.png" && zip ../assistente-projudi-webstore.zip manual/MANUAL.md
+node empacotar-chrome.mjs --loja <última versão enviada à loja>
 ```
 
-A pasta `_metadata` (criada pelo Chrome ao carregar a extensão) não pode ir
-no pacote: a loja recusa nomes que começam com "_".
-
-O `manual/MANUAL.md` precisa ir no pacote (o botão **📖 Manual do Usuário**
-o abre); os demais `.md` são anotações de desenvolvimento.
+Ele gera `pacotes/assistente-projudi-chrome-vNN.zip` só com o que a extensão
+usa (`manifest.json`, `icons`, `rules`, `src` e `manual/MANUAL.md`) e recusa
+versão inválida ou que não seja maior que a da loja.
 
 ## Antes de enviar
 
