@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Assistente Projudi – Ações Rápidas e Pré-visualização",
-  "version": "35",
+  "version": "36",
   "description": "Ações rápidas, preferências e combos no Projudi; íntegra dos documentos ao passar o mouse e envio por WhatsApp Web e Outlook.",
   "icons": {
     "16": "icons/icon16.png",
@@ -49,8 +49,7 @@
     "https://*.copel.com/*",
     "https://*.sanepar.com.br/*",
     "https://*.depen.pr.gov.br/*",
-    "https://*.sesp.parana/*",
-    "https://raw.githubusercontent.com/*"
+    "https://*.sesp.parana/*"
   ],
   "declarative_net_request": {
     "rule_resources": [
