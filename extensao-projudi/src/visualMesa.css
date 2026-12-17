@@ -276,3 +276,10 @@ html.pdp-vm a.pdp-vm-chip:hover { border-color: var(--vm-acento); color: var(--v
    toda a largura, com o rótulo em vermelho. */
 html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-mesmo-horario] td.pdp-vm-rotulo,
 html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-mesmo-horario] td.pdp-vm-rotulo label { color: var(--vm-urgente) !important; }
+/* Futuras (todas) e Futuras (réu preso) sempre lado a lado, numa linha
+   própria (pedido do usuário): sem audiências para hoje, as futuras não
+   sobem para o lugar dela; só sobem para o lugar dos Próximos 7 dias quando
+   não há nenhuma nesses dias (a linha some). */
+html.pdp-vm .pdp-vm-audiencias.pdp-vm-blocos table.pdp-vm-tabela > tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-futuras] { grid-column: 1; }
+html.pdp-vm .pdp-vm-audiencias tr[data-pdp-audiencias-futuras-preso] { grid-column: 2; }

@@ -4,8 +4,8 @@
 
 | Item | Informação |
 |---|---|
-| **Versão do manual** | 37 |
-| **Versão da extensão** | 37 |
+| **Versão do manual** | 38 |
+| **Versão da extensão** | 38 |
 | **Data desta versão** | 17/12/2026 |
 | **Edição** | Chrome Web Store, sem nada do SEEU (instalada e atualizada pela loja) |
 | **Público** | Servidores(as) e magistrados(as) que já sabem abrir um processo no Projudi e navegar pelas abas dele e do sistema |
@@ -3547,7 +3547,13 @@ dentro do próprio **Para Realizar**; agora ficam neste quadro.
   com borda, título e números em tom **âmbar** de destaque (como o
   vermelho do **Com Urgência**, mas em outra cor). Linhas finas separam os
   três grupos: **Pendentes** e **Para hoje**; **Próximos 7 dias**; e as
-  **Futuras**.
+  **Futuras**. **Futuras (todas)** e **Futuras (réu preso)** ficam sempre
+  lado a lado, numa linha só delas: se não houver audiências para hoje, elas
+  não sobem para o lugar de **Para hoje**; só sobem quando não há
+  audiências nos próximos 7 dias (essa linha some). Se não houver nada
+  acima delas, a linha fina de separação não aparece. Sem audiências
+  futuras de réu preso, esse número não aparece e **Futuras (todas)** fica
+  sozinha na linha.
 - Se o Projudi não responder, aparece **não disponível** no lugar do
   número; basta voltar à aba mais tarde.
 - Para ligar ou desligar, use **Quadro Audiências na Análise de
@@ -3680,6 +3686,8 @@ está em [COMO-ATUALIZAR.md](COMO-ATUALIZAR.md)).
 
 | Versão | Data | Alterações no manual |
 |---|---|---|
+| 38 (edição Chrome Web Store) | 17/12/2026 | Edição para a Chrome Web Store, igual à versão 38, sem nada do SEEU: sem o card **SEEU** ao lado da balança (1.3, 2.4 e 8.7) e sem o aviso sobre preferências de advogados gravadas no SEEU (8.3); capa com a linha **Edição**. Sem vídeo novo. |
+| 38 | 17/12/2026 | Corrigido (seção 9.20): no visual novo, sem audiências para hoje, **Futuras (todas)** subia para o lugar de **Para hoje** e o quadro **Audiências** ficava desalinhado. Agora **Futuras (todas)** e **Futuras (réu preso)** ficam sempre lado a lado, numa linha própria (só sobem quando não há audiências nos próximos 7 dias), e a linha fina de separação não aparece quando não há nada acima delas; sem futuras de réu preso, a linha fina acima de **Futuras (todas)** fica inteira (antes ficava pela metade). |
 | 37 (edição Chrome Web Store) | 17/12/2026 | Edição para a Chrome Web Store, igual à versão 37, sem nada do SEEU: sem o card **SEEU** ao lado da balança (1.3, 2.4 e 8.7) e sem o aviso sobre preferências de advogados gravadas no SEEU (8.3); capa com a linha **Edição**. Sem vídeo novo. |
 | 37 | 17/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo (etiquetas que filtram pelo tipo exato, uma ou várias de uma vez), campo para filtrar por número, tipo ou data e botões **⬇ Excel** (planilha .xlsx) e **⬇ PDF** (página para salvar em PDF), que, clicados antes de a lista terminar de carregar, mostram "⏳ carregando…" com o andamento e só geram o arquivo quando todas as audiências chegam; a janelinha aberta se atualiza sozinha enquanto as páginas chegam, com "carregando…" ao lado do título e o andamento no rodapé; o número "Futuras" passa a se chamar **Futuras (todas)** e os nomes dos números ficam em negrito; no visual novo, linhas finas separam os três grupos do quadro; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. Os números da última contagem (guardada por atuação, só enquanto a pessoa está no Projudi: apagada ao clicar em Sair, ao voltar à tela de login, ao fechar a última aba do Projudi ou o navegador) aparecem na hora, com o aviso "atualizando…" no título até a contagem nova terminar; destaque das pendentes de réu preso, com o atraso da mais atrasada; "dia mais cheio" nos próximos 7 dias; novo número **⚠ Mesmo dia e horário** (só quando há audiências no mesmo dia e horário); lista da janelinha separada por dia. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
 | 36 | 17/12/2026 | Atualização da extensão (2.3) e Menu (2.6): a extensão deixou de procurar versões novas no GitHub e de mostrar o aviso **🆕 Há novidades na extensão!**, o ponto azul no ícone da balança e a faixa **"Versão nova disponível"**. As atualizações passam a ser feitas só pela Chrome Web Store, que atualiza a extensão sozinha. Ao atualizar, a extensão apaga o aviso que versões antigas tinham guardado. Instalação (2.1): a forma indicada passa a ser a Chrome Web Store; a pasta da extensão passou a se chamar **extensao-projudi**. |

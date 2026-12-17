@@ -835,6 +835,8 @@
 			"span.contador.pdp-aud-num-vermelho { color: #d00000; }",
 			".pdp-aud-carregando { font-style: italic; color: #777; }",
 			"html.pdp-vm .pdp-vm-blocos tr.pdp-aud-linha-larga { grid-column: 1 / -1; }",
+			"html.pdp-vm .pdp-vm-audiencias tr.pdp-aud-topo { border-top: 0 !important; padding-top: 0 !important; }",
+			"html.pdp-vm .pdp-vm-audiencias tr.pdp-aud-sozinha { grid-column: 1 / -1 !important; }",
 			".pdp-aud-recontar { margin-left: 8px; padding: 0 5px; border: 1px solid transparent; border-radius: 4px; background: none; font: inherit; font-size: 13px; line-height: 1.2; color: inherit; cursor: pointer; vertical-align: middle; }",
 			".pdp-aud-recontar:hover:not(:disabled) { border-color: currentColor; }",
 			".pdp-aud-recontar:disabled { opacity: .45; cursor: default; }",
@@ -919,6 +921,25 @@
 		if (!tr) return;
 		if (visivel) tr.style.removeProperty("display");
 		else tr.style.setProperty("display", "none", "important");
+		marcarTopo(tr.parentNode);
+	}
+
+	// Visual novo: a linha fina que separa os grupos do quadro não aparece
+	// no grupo que ficou no alto (quando os de cima estão escondidos).
+	function marcarTopo(corpo) {
+		if (!corpo || !corpo.querySelectorAll) return;
+		const linhas = Array.from(corpo.querySelectorAll(ITENS.map((i) => "tr[" + i.attr + "]").join(",")));
+		const visiveis = linhas.filter((tr) => tr.style.display !== "none");
+		const primeira = visiveis[0];
+		linhas.forEach((tr) => {
+			const topo = !!primeira && (tr === primeira || (primeira.hasAttribute("data-pdp-audiencias-futuras") && tr.hasAttribute("data-pdp-audiencias-futuras-preso") && visiveis[1] === tr));
+			tr.classList.toggle("pdp-aud-topo", topo);
+		});
+		// Sem futuras de réu preso, as futuras ocupam a largura toda: a linha
+		// fina acima delas fica inteira, e não pela metade.
+		const futuras = linhas.find((tr) => tr.hasAttribute("data-pdp-audiencias-futuras"));
+		const preso = linhas.find((tr) => tr.hasAttribute("data-pdp-audiencias-futuras-preso"));
+		if (futuras) futuras.classList.toggle("pdp-aud-sozinha", !preso || preso.style.display === "none");
 	}
 
 	function mostrarEspera(celula) {
