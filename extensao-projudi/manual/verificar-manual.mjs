@@ -6,8 +6,8 @@
 // 2.53.2). O índice deles fica em videos-do-manual/README.md.
 //
 // Uso (na raiz do repositório):
-//   node extensao-preview-documentos/manual/verificar-manual.mjs              -> só verifica (rodar antes de cada commit)
-//   node extensao-preview-documentos/manual/verificar-manual.mjs --corrigir   -> também regrava o índice dos vídeos
+//   node extensao-projudi/manual/verificar-manual.mjs              -> só verifica (rodar antes de cada commit)
+//   node extensao-projudi/manual/verificar-manual.mjs --corrigir   -> também regrava o índice dos vídeos
 //
 // Regras verificadas:
 //  1. "Versão do manual" e "Versão da extensão" (capa) = version do manifest.json;
@@ -73,7 +73,7 @@ for (const c of cenas) {
 	else dur = mmss(duracaoMp4(arq));
 	const ancora = "cap-" + c.secao.replace(/\./g, "-");
 	if (!ids.has(ancora)) erros.push(`${c.id}: seção ${c.secao} não existe no manual.`);
-	linhas.push(`| [${c.id}](${c.arquivo}) | [${c.titulo}](${c.arquivo}) | [${c.secao}](../extensao-preview-documentos/manual/MANUAL.md#${ancora}) | ${dur} |`);
+	linhas.push(`| [${c.id}](${c.arquivo}) | [${c.titulo}](${c.arquivo}) | [${c.secao}](../extensao-projudi/manual/MANUAL.md#${ancora}) | ${dur} |`);
 }
 
 // 4 — o manual não cita vídeos
@@ -92,7 +92,7 @@ else {
 			indice = indice.slice(0, a) + nova + indice.slice(b + fim.length);
 			fs.writeFileSync(indicePath, indice);
 			console.log("videos-do-manual/README.md: tabela de vídeos regravada.");
-		} else erros.push("videos-do-manual/README.md: tabela de vídeos desatualizada. Rode: node extensao-preview-documentos/manual/verificar-manual.mjs --corrigir");
+		} else erros.push("videos-do-manual/README.md: tabela de vídeos desatualizada. Rode: node extensao-projudi/manual/verificar-manual.mjs --corrigir");
 	}
 }
 

@@ -4,8 +4,8 @@
 
 | Item | Informação |
 |---|---|
-| **Versão do manual** | 36 |
-| **Versão da extensão** | 36 |
+| **Versão do manual** | 37 |
+| **Versão da extensão** | 37 |
 | **Data desta versão** | 17/12/2026 |
 | **Público** | Servidores(as) e magistrados(as) que já sabem abrir um processo no Projudi e navegar pelas abas dele e do sistema |
 
@@ -183,15 +183,20 @@ advogado(a) ou de assessor(a) de advogado — veja [10.2](#cap-10-2).
 
 **Para que serve:** colocar a extensão no navegador.
 
-**Passo a passo:**
+**Forma indicada:** instale a extensão pela **Chrome Web Store** (a loja de
+extensões do Chrome). Assim ela recebe as atualizações sozinha
+([2.3](#cap-2-3)).
 
-1. Tenha a pasta **extensao-preview-documentos** no computador (fornecida
+**Passo a passo (instalação a partir de uma pasta, só para testes):** a
+extensão instalada desta forma **não** recebe as atualizações da loja.
+
+1. Tenha a pasta **extensao-projudi** no computador (fornecida
    pelo responsável pela extensão, ou baixada deste repositório).
 2. No Chrome, abra o endereço `chrome://extensions` (no Edge,
    `edge://extensions`).
 3. Ative o botão **Modo do desenvolvedor** (canto superior direito).
 4. Clique em **Carregar sem compactação**.
-5. Escolha a pasta **extensao-preview-documentos** (a que contém o
+5. Escolha a pasta **extensao-projudi** (a que contém o
    arquivo `manifest.json`) e confirme.
 6. A extensão aparece na lista com o nome **Assistente Projudi – Ações Rápidas e Pré-visualização** e a página de **Termos de Uso** se abre
    sozinha — siga o item [2.2](#cap-2-2).
@@ -228,55 +233,27 @@ Projudi.
 <a id="cap-2-3"></a>
 ### 2.3 Atualização da extensão
 
-**Para que serve:** saber quando há novidades na extensão e instalar a
-versão nova sem perder as suas preferências.
+**Para que serve:** manter a extensão sempre na versão mais nova.
 
-**Como você fica sabendo:** a extensão confere sozinha, algumas vezes por
-dia, se saiu uma versão nova. Quando sai, aparece no Projudi, logo
-abaixo do **ícone da balança**, o aviso **🆕 Há novidades na extensão!**,
-com a versão nova e a sua. O ícone da balança também ganha um **ponto
-azul**, e o Menu ([2.6](#cap-2-6)) mostra a faixa **"Versão nova
-disponível"**, com o botão **Como atualizar**, que reabre o aviso.
-
-**Passo a passo (pelo aviso):**
-
-1. Leia a **Observação**: *antes de atualizar, exporte suas preferências*.
-2. Clique em **1. Exportar preferências**. Um arquivo com todas as suas
-   preferências, combos e listas vai para a pasta **Downloads** — guarde-o
-   até terminar. (Se você pular este passo e clicar direto em **2.
-   Atualizar**, o aviso pergunta se quer exportar antes.)
-3. Clique em **2. Atualizar**. A versão nova é baixada para a pasta
-   **Downloads** (arquivo **PROJUDI_FUNCIONALIDADES-principal.zip**) e o
-   aviso mostra o que fazer em seguida.
-4. Abra o arquivo baixado e copie a pasta **extensao-preview-documentos**
-   que está dentro dele.
-5. Cole-a **por cima** da pasta da extensão que você já tem (**no mesmo
-   lugar** de antes), substituindo os arquivos.
-6. Clique em **↻ Recarregar a extensão**, no próprio aviso (ou, em
-   `chrome://extensions`, no ícone de recarregar ↻ do card da extensão — o
-   botão **Abrir tela de extensões** leva até lá).
-7. Recarregue (**F5**) as abas do Projudi, WhatsApp Web e Outlook que
-   estavam abertas — só recarregar a página, sem o passo 6, não basta.
-
-**As minhas preferências continuam depois da atualização?** **Sim**, desde
-que você cole os arquivos novos **por cima da pasta de antes** e recarregue
-a extensão (passos 5 e 6): o navegador guarda as preferências junto da
-extensão instalada, e não dentro da pasta. Elas **se perdem** se você
-**remover** a extensão em `chrome://extensions`, ou se instalar a versão
-nova a partir de **outra pasta** (o navegador a trata como outra extensão).
-Por isso exporte sempre antes: se algo faltar, abra o Menu e use **⬆
-Importar** com o arquivo exportado ([2.6](#cap-2-6)).
+**Como funciona:** a extensão é atualizada **só pela Chrome Web Store** (a
+loja de extensões do Chrome). O navegador confere sozinho se saiu uma versão
+nova e a instala, sem você precisar fazer nada. As suas preferências, combos
+e listas continuam como estavam.
 
 **Bom saber:**
 
-- **Agora não (lembrar amanhã)** (ou o **✕**) esconde o aviso por um dia;
-  depois ele volta, até você atualizar.
-- **Ver o que mudou** abre o histórico do manual ([Anexo A](#anexo-a)) na
-  página da extensão no GitHub.
+- Desde a versão 36 a extensão **não mostra mais** o aviso **🆕 Há
+  novidades na extensão!**, nem o ponto azul no ícone da balança, nem a
+  faixa **"Versão nova disponível"** no Menu. Se um desses avisos ainda
+  aparecer, a sua extensão foi instalada a partir de uma pasta (forma usada
+  nas primeiras versões) e não recebe as atualizações da loja: exporte as
+  preferências (Menu → **⬇ Exportar**, [2.6](#cap-2-6)), remova essa
+  extensão em `chrome://extensions`, instale a extensão pela Chrome Web
+  Store e use **⬆ Importar** com o arquivo exportado.
 - A versão instalada aparece no card da extensão, em `chrome://extensions`,
   e no topo do Menu. Compare com a versão na capa deste manual.
-- Também é possível atualizar sem o aviso: substitua o conteúdo da pasta
-  pelos arquivos novos e siga os passos 6 e 7.
+- Depois de uma atualização, recarregue (**F5**) as abas do Projudi,
+  WhatsApp Web e Outlook que estavam abertas.
 
 <a id="cap-2-4"></a>
 ### 2.4 A barra de botões da extensão
@@ -375,19 +352,13 @@ superior direito, logo abaixo do link **Sair**.
 
 Ao rolar a página ele acompanha o cabeçalho e, quando este sai da tela, fica
 preso no topo. Um **pontinho vermelho** no ícone avisa que há funções
-desativadas; um **ponto azul** avisa que há uma versão nova da extensão
-(veja [2.3](#cap-2-3)). O ícone fica só na tela principal: **não aparece dentro dos
+desativadas. O ícone fica só na tela principal: **não aparece dentro dos
 popups** (Advogados, Partes, ações rápidas, janelas do Projudi).
 
 **Como abrir e fechar:** clique no ícone. Para fechar, use o **✕**, a tecla
 **Esc** ou clique fora do Menu.
 
 **O que há no Menu:**
-
-**Versão nova disponível** — quando há uma versão nova, uma faixa azul logo
-abaixo do título do Menu mostra o número dela; o botão **Como atualizar**
-abre o aviso com o passo a passo ([2.3](#cap-2-3)). Esse aviso faz parte do
-Menu e não tem chave para desligar.
 
 **0. Chave geral: ativar e desativar a extensão** — logo abaixo do título do
 Menu há uma faixa com uma chave **"Extensão ativada no PROJUDI"**. Verde = extensão funcionando; ao desligar, a faixa fica
@@ -3402,7 +3373,7 @@ linha, página por página.
 
 **Onde fica:** na **Mesa do Analista Judiciário**, aba **Análise de
 Juntadas**, no quadro **Audiências**, logo abaixo do quadro **Para
-Realizar**. Até a versão 35, as audiências pendentes e as de hoje ficavam
+Realizar**. Até a versão 36, as audiências pendentes e as de hoje ficavam
 dentro do próprio **Para Realizar**; agora ficam neste quadro.
 
 **Passo a passo:**
@@ -3671,7 +3642,7 @@ telas abertas a partir daí voltam a funcionar.
 | Numa lista reunida em uma única página, o **+** abre vazio, sem os arquivos, ou mostra "Não foi possível trazer os arquivos: o registro não está mais na página…" | Corrigido nas versões 10 e 11: atualize a extensão ([2.3](#cap-2-3)). Ao clicar no **+**, deve aparecer **Carregando os arquivos…** e, em seguida, os arquivos. Se aparecer **Não foi possível trazer os arquivos**, clique no **+** de novo ou recarregue a lista (F5) ([9.13](#cap-9-13)) |
 | Numa das listas reunidas em uma única página (Juntadas, Conclusões, Mandados, Intimações, Multas FUPEN, Juiz das Garantias) aparece "Não foi possível trazer as páginas seguintes" | A sessão do Projudi pode ter expirado ou a conexão falhou: recarregue a lista (F5). Enquanto isso, a navegação de páginas do Projudi continua funcionando ([9.13](#cap-9-13)) |
 | A Mesa do Analista está com o visual novo e eu prefiro a tela original | Desligue **Visual novo da Mesa do Analista** no Menu (ícone da balança) e recarregue a página (F5) ([9.16](#cap-9-16)) |
-| Atualizei a extensão e nada mudou | Clique em ↻ no card da extensão em `chrome://extensions` e depois recarregue as páginas ([2.3](#cap-2-3)) |
+| Atualizei a extensão e nada mudou | Recarregue (**F5**) as páginas do Projudi abertas. Se a extensão foi instalada a partir de uma pasta, ela não recebe as atualizações da loja: instale-a pela Chrome Web Store ([2.3](#cap-2-3)) |
 | A barra de botões cobre algo da tela | Arraste **↕ Mover** ou clique em **Ocultar** ([2.4](#cap-2-4)) |
 | O painel de ações diz para abrir a aba Movimentações | Abra a aba **Movimentações** do processo e tente de novo ([7.1](#cap-7-1)) |
 | "A movimentação … marcada não leva à ação" | Marque outro evento na aba Movimentações (um despacho/decisão costuma funcionar) ou desmarque a caixinha ([7.7](#cap-7-7)) |
@@ -3711,7 +3682,8 @@ está em [COMO-ATUALIZAR.md](COMO-ATUALIZAR.md)).
 
 | Versão | Data | Alterações no manual |
 |---|---|---|
-| 36 | 17/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo (etiquetas que filtram pelo tipo exato, uma ou várias de uma vez), campo para filtrar por número, tipo ou data e botões **⬇ Excel** (planilha .xlsx) e **⬇ PDF** (página para salvar em PDF), que, clicados antes de a lista terminar de carregar, mostram "⏳ carregando…" com o andamento e só geram o arquivo quando todas as audiências chegam; a janelinha aberta se atualiza sozinha enquanto as páginas chegam, com "carregando…" ao lado do título e o andamento no rodapé; o número "Futuras" passa a se chamar **Futuras (todas)** e os nomes dos números ficam em negrito; no visual novo, linhas finas separam os três grupos do quadro; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. Os números da última contagem (guardada por atuação, só enquanto a pessoa está no Projudi: apagada ao clicar em Sair, ao voltar à tela de login, ao fechar a última aba do Projudi ou o navegador) aparecem na hora, com o aviso "atualizando…" no título até a contagem nova terminar; destaque das pendentes de réu preso, com o atraso da mais atrasada; "dia mais cheio" nos próximos 7 dias; novo número **⚠ Mesmo dia e horário** (só quando há audiências no mesmo dia e horário); lista da janelinha separada por dia. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
+| 37 | 17/12/2026 | Seção 9.20 reescrita e renomeada para **Quadro Audiências na Análise de Juntadas**: as audiências **pendentes** e **para hoje** saem do quadro "Para Realizar" e passam a um quadro próprio, **Audiências**, logo abaixo dele, com o total de pendentes em vermelho, que mostra também as audiências **futuras** (de amanhã em diante, ainda não movimentadas, vindas de **Audiências → Buscar Pauta** com Tipo "Todas" e Situação "Não Movimentadas") e quantas delas são de **réu preso**. Novo número **Próximos 7 dias** (com quantas são de réu preso). Abaixo das futuras aparecem a data da última audiência marcada (rótulo "mais antiga"), quanto falta para ela ("daqui a 14 meses") e o número único do processo dela. Na janelinha, resumo por tipo (etiquetas que filtram pelo tipo exato, uma ou várias de uma vez), campo para filtrar por número, tipo ou data e botões **⬇ Excel** (planilha .xlsx) e **⬇ PDF** (página para salvar em PDF), que, clicados antes de a lista terminar de carregar, mostram "⏳ carregando…" com o andamento e só geram o arquivo quando todas as audiências chegam; a janelinha aberta se atualiza sozinha enquanto as páginas chegam, com "carregando…" ao lado do título e o andamento no rodapé; o número "Futuras" passa a se chamar **Futuras (todas)** e os nomes dos números ficam em negrito; no visual novo, linhas finas separam os três grupos do quadro; botão **↻** no título do quadro conta tudo de novo. Enquanto um número não está pronto, aparece "carregando…" logo abaixo. Os números da última contagem (guardada por atuação, só enquanto a pessoa está no Projudi: apagada ao clicar em Sair, ao voltar à tela de login, ao fechar a última aba do Projudi ou o navegador) aparecem na hora, com o aviso "atualizando…" no título até a contagem nova terminar; destaque das pendentes de réu preso, com o atraso da mais atrasada; "dia mais cheio" nos próximos 7 dias; novo número **⚠ Mesmo dia e horário** (só quando há audiências no mesmo dia e horário); lista da janelinha separada por dia. A janelinha que abre ao pousar o mouse num número mostra 10 audiências e as demais rolando a lista. No visual novo da Mesa (9.16), o quadro fica abaixo do Para Realizar, com destaque em tom âmbar. Sumário e tabela da 2.6 atualizados. |
+| 36 | 17/12/2026 | Atualização da extensão (2.3) e Menu (2.6): a extensão deixou de procurar versões novas no GitHub e de mostrar o aviso **🆕 Há novidades na extensão!**, o ponto azul no ícone da balança e a faixa **"Versão nova disponível"**. As atualizações passam a ser feitas só pela Chrome Web Store, que atualiza a extensão sozinha. Ao atualizar, a extensão apaga o aviso que versões antigas tinham guardado. Instalação (2.1): a forma indicada passa a ser a Chrome Web Store; a pasta da extensão passou a se chamar **extensao-projudi**. |
 | 35 | 23/11/2026 | Sem alteração de texto; corrigido um erro em que a extensão podia repetir, sem o usuário perceber, o envio de uma comunicação feita pela aba **Vínculos** (botão **Enviar Comunicacao**), gerando a mesma comunicação várias vezes no processo de destino, como já tinha acontecido com o arquivamento. Depois do envio, o Projudi mostra a tela do processo no endereço da própria ação; os quadros de **Monitoração eletrônica** e de **Suspensão** do cabeçalho podiam, ao procurar seus dados, abrir em segundo plano esse mesmo endereço, o que enviava a comunicação de novo. Agora eles ignoram esses links, e a extensão inteira passou a recusar abrir em segundo plano o endereço de uma ação que acabou de ser feita. |
 | 34 | 17/11/2026 | Atalho **…** antes da primeira linha de cada evento válido (7.7): ao passar o mouse, clicar ou usar o teclado, mostra grupos de ações, preferências e combos. Clicar em uma opção seleciona o evento como referência e abre o painel junto dele. |
 | 33 | 13/11/2026 | Corrigido (seção 9.15): clicar no número das **Prescrições vencidas** abrindo em outra aba (Ctrl+clique ou botão do meio do mouse) mostrava a tela **Prescrições de processos ativos** sem as caixas marcadas, com um total diferente do quadro. Agora essa tela já vem com **Somente sem sentença anotada** e **Agrupar por processo** marcados e pesquisada, com o mesmo total do quadro. Passo 3 ajustado. Sem vídeo novo. |

@@ -3,7 +3,7 @@
 // Não faz parte da extensão (não é carregado pelo navegador do usuário): é
 // uma ferramenta de quem mantém o código, para comparar versões.
 //
-// Uso (na pasta extensao-preview-documentos):
+// Uso (na pasta extensao-projudi):
 //   node desempenho/medir.mjs              -> com e sem a extensão
 //   LINHAS=800 node desempenho/medir.mjs   -> tela com 800 movimentações
 //   PERFIL=1 node desempenho/medir.mjs     -> também lista onde o tempo foi gasto
