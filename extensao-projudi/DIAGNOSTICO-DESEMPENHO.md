@@ -24,7 +24,7 @@ extensão, em cinco situações:
 | 10 s em segundo plano | a aba atrás de outra aba |
 
 ```
-cd extensao-preview-documentos
+cd extensao-projudi
 node desempenho/medir.mjs              # com e sem a extensão
 PERFIL=1 node desempenho/medir.mjs     # e onde (arquivo/função) o tempo foi gasto
 ```

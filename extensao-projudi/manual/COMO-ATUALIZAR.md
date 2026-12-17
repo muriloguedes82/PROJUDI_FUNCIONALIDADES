@@ -6,7 +6,7 @@ manual é sempre igual ao `version` do
 alteração que muda a versão da extensão — função nova, mudança de
 comportamento ou correção de erro — deve atualizar o manual **no mesmo pull
 request**. Não há verificação automática no GitHub: antes de commitar, rode
-`node extensao-preview-documentos/manual/verificar-manual.mjs` (passo 7).
+`node extensao-projudi/manual/verificar-manual.mjs` (passo 7).
 
 O manual fica **dentro da extensão** porque o botão **📖 Manual do Usuário**
 do Menu (ícone da balança no Projudi) abre `manual/MANUAL.md` numa aba,
@@ -49,11 +49,11 @@ texto, a data da capa e a **mesma linha** do Anexo A dessa versão.
 4. **Anexo A**: acrescente uma linha no topo da tabela do histórico com a
    versão, a data e o que mudou no manual.
 5. **Índice dos vídeos** (`videos-do-manual/README.md`): não edite à mão —
-   rode `node extensao-preview-documentos/manual/verificar-manual.mjs --corrigir` (atualiza títulos,
+   rode `node extensao-projudi/manual/verificar-manual.mjs --corrigir` (atualiza títulos,
    seções e durações dos vídeos).
-6. Rode `node extensao-preview-documentos/manual/gerar-pdf.mjs` para regerar `MANUAL.pdf` (precisa de
+6. Rode `node extensao-projudi/manual/gerar-pdf.mjs` para regerar `MANUAL.pdf` (precisa de
    `pip install markdown`).
-7. Rode `node extensao-preview-documentos/manual/verificar-manual.mjs` e só abra o PR com
+7. Rode `node extensao-projudi/manual/verificar-manual.mjs` e só abra o PR com
    "Manual OK".
 
 Correção de erro que não muda nada do que o usuário vê? Ainda assim a

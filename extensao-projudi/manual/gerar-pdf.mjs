@@ -1,5 +1,5 @@
 // Gera manual/MANUAL.pdf a partir de MANUAL.md (Markdown -> HTML -> PDF via Chromium/Playwright).
-// Uso: node extensao-preview-documentos/manual/gerar-pdf.mjs   (requer python3 com o pacote "markdown" e o playwright)
+// Uso: node extensao-projudi/manual/gerar-pdf.mjs   (requer python3 com o pacote "markdown" e o playwright)
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import fs from "node:fs";

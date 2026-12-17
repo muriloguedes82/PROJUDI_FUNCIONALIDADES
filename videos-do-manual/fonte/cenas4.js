@@ -870,7 +870,7 @@ CENAS.V48 = {
 		await S.cap("Agora clique em <b>2. Atualizar</b>: a versão nova é baixada.");
 		await S.click("#nv-atu");
 		$("#nv-ct").innerHTML = '<p>A versão nova foi baixada (arquivo PROJUDI_FUNCIONALIDADES-principal.zip, na pasta Downloads). Para terminar:</p>' +
-			'<ol><li>Abra o arquivo baixado e copie a pasta extensao-preview-documentos que está dentro dele.</li><li>Cole-a por cima da pasta da extensão que você já tem (no mesmo lugar), substituindo os arquivos.</li><li>Clique em "↻ Recarregar a extensão" abaixo.</li><li>Recarregue (F5) as abas do Projudi, WhatsApp Web e Outlook.</li></ol>' +
+			'<ol><li>Abra o arquivo baixado e copie a pasta extensao-projudi que está dentro dele.</li><li>Cole-a por cima da pasta da extensão que você já tem (no mesmo lugar), substituindo os arquivos.</li><li>Clique em "↻ Recarregar a extensão" abaixo.</li><li>Recarregue (F5) as abas do Projudi, WhatsApp Web e Outlook.</li></ol>' +
 			'<div class="bts"><span class="bt pri" id="nv-rec">↻ Recarregar a extensão</span><span class="bt">Abrir tela de extensões</span></div>';
 		await S.cap("Siga os passos: copie a pasta nova <b>por cima da pasta atual</b>, no mesmo lugar.", { ms: 4600 });
 		await S.cap("Depois clique em <b>↻ Recarregar a extensão</b> e aperte <b>F5</b> nas abas abertas.", { ms: 3800 });
@@ -2048,7 +2048,7 @@ CENAS.V73 = {
 	async run() {
 		const css = document.createElement("link");
 		css.rel = "stylesheet";
-		css.href = "../../extensao-preview-documentos/src/visualMesa.css";
+		css.href = "../../extensao-projudi/src/visualMesa.css";
 		document.head.appendChild(css);
 		const ABAS_MESA = ["Início", "Citações e Intimações", "Análise de Juntadas", "Outros Cumprimentos", "Lembretes", "Cumprimentos de Medidas", "Mesa do Escrivão Criminal"];
 		const abas = on => '<div id="tabHorz"><ul>' + ABAS_MESA.map(a => '<li class="' + (a === on ? "currentTab" : "") + '"><div class="tabCenter"><a>' + a + "</a></div></li>").join("") + "</ul></div>";
@@ -2120,7 +2120,7 @@ CENAS.V74 = {
 	async run() {
 		const css = document.createElement("link");
 		css.rel = "stylesheet";
-		css.href = "../../extensao-preview-documentos/src/conclusoesPorJuiz.css";
+		css.href = "../../extensao-projudi/src/conclusoesPorJuiz.css";
 		document.head.appendChild(css);
 		const COR_TIPO = { "SENTENÇA": "#3b82f6", "DECISÃO": "#f59e0b", "DESPACHO": "#10b981" };
 		const JUIZES = [
@@ -2204,7 +2204,7 @@ CENAS.V75 = {
 	async run() {
 		const css = document.createElement("link");
 		css.rel = "stylesheet";
-		css.href = "../../extensao-preview-documentos/src/totaisJuntadasPorTipo.css";
+		css.href = "../../extensao-projudi/src/totaisJuntadasPorTipo.css";
 		document.head.appendChild(css);
 		const CORES = ["#63735f", "#9a6a2f", "#4f6d7a", "#a0522d"];
 		const tipos = ["JUNTADA DE MANIFESTAÇÃO", "JUNTADA DE RESPOSTA DE OFÍCIO", "JUNTADA DE MANIFESTAÇÃO", "JUNTADA DE CERTIDÃO", "JUNTADA DE RESPOSTA DE OFÍCIO", "JUNTADA DE MANIFESTAÇÃO"];
@@ -2263,7 +2263,7 @@ CENAS.V76 = {
 	async run() {
 		const css = document.createElement("link");
 		css.rel = "stylesheet";
-		css.href = "../../extensao-preview-documentos/src/dispensaPorTipoJuntada.css";
+		css.href = "../../extensao-projudi/src/dispensaPorTipoJuntada.css";
 		document.head.appendChild(css);
 		const card = (nome, total, id, cor) => '<div class="pdp-dpt-card" id="' + id + '" style="--cor:' + cor + '"><button class="pdp-dpt-acao" type="button"><span class="pdp-dpt-total">' + total + '</span><span class="pdp-dpt-nome">' + nome + '</span></button><button class="pdp-dpt-tirar" type="button">×</button></div>';
 		const juntadas = [
