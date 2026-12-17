@@ -1270,12 +1270,33 @@
 	}
 
 	// Etiquetas de tipo marcadas (tipo exato) e texto digitado, juntos.
+	// O texto digitado vale para o número do processo (com ou sem pontos e
+	// traços), o tipo ou a data (pedido do usuário): "17/12", "17/12/2026",
+	// "01/2027" (o mês), "13:15" ou o dia da semana ("sexta"). Na data, "7/1"
+	// vale como "07/01" e "17-12" ou "17.12" como "17/12".
+	function dataDaBusca(q) {
+		return q.replace(/(\d)[.\-](?=\d)/g, "$1/")
+			.replace(/(^|[^\d])(\d)(?=[\/:])/g, "$10$2")
+			.replace(/\/(\d)(?!\d)/g, "/0$1");
+	}
+
+	// Várias palavras (ex.: "preliminar 15/01" ou "15/01 13:15"): cada uma
+	// precisa aparecer no número, no tipo ou na data da audiência.
 	function filtrarLinhas(todas, tipos, textoBusca) {
-		const q = semAcento(textoBusca || "").replace(/[.\-\s]/g, "");
-		if (!q && !tipos.size) return todas;
-		return todas.filter((l) =>
-			(!tipos.size || tipos.has(tipoCurto(l.tipo))) &&
-			(!q || (semAcento(l.numero) + semAcento(l.tipo)).replace(/[.\-\s]/g, "").includes(q)));
+		const termos = semAcento(textoBusca || "").split(/\s+/).filter(Boolean).map((t) => ({
+			numero: t.replace(/[.\-]/g, ""),
+			// Data: "7/1" acha 07/01, mas não 17/01 (começa num dígito novo).
+			data: /\d/.test(t) ? new RegExp("(^|\\D)" + dataDaBusca(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) : null,
+			texto: t,
+		}));
+		if (!termos.length && !tipos.size) return todas;
+		const combina = (l) => {
+			const numero = semAcento(l.numero).replace(/[.\-\s]/g, "");
+			const data = semAcento((l.data ? DIAS_LONGOS[l.data.getDay()] + " " : "") + (l.dataTexto || ""));
+			const textos = semAcento(l.tipo) + " " + data;
+			return termos.every((t) => (t.numero && numero.includes(t.numero)) || (t.data && t.data.test(data)) || (!/\d/.test(t.texto) && textos.includes(t.texto)));
+		};
+		return todas.filter((l) => (!tipos.size || tipos.has(tipoCurto(l.tipo))) && (!termos.length || combina(l)));
 	}
 
 	// "Audiência de Instrução e Julgamento" → "Instrução e Julgamento".
@@ -1425,7 +1446,7 @@
 		// depois, quando as páginas seguintes chegam).
 		const busca = j.appendChild(texto("input", "pdp-aud-jbusca"));
 		busca.type = "search";
-		busca.placeholder = "Filtrar por número do processo ou tipo";
+		busca.placeholder = "Filtrar por número do processo, tipo ou data (ex.: 17/12)";
 		busca.setAttribute("aria-label", "Filtrar a lista");
 		busca.hidden = todas.length <= LINHAS_INICIAIS;
 		const corpo = texto("div", "pdp-aud-jcorpo");
